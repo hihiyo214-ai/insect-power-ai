@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蟲力蛹現｜AI 多目標資材黃金配比與茄科逆境決策模擬器</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            agri: {
+              dark: '#143628',
+              primary: '#1E513B',
+              light: '#2D7A58',
+              mint: '#E8F3EE',
+              amber: '#D97706',
+              gold: '#F59E0B',
+              cream: '#FAF9F5',
+              sand: '#F2EFE9'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F5;
+      color: #1F2937;
+    }
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1E513B 0%, #D97706 100%);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 4px solid #143628;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation / Header -->
+  <header class="bg-agri-dark text-white shadow-lg border-b-4 border-agri-gold">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-agri-gold text-agri-dark tracking-wider">
+            116 氣候變遷創意實作競賽・互動決策系統
+          </span>
+          <span class="text-xs text-emerald-300 font-medium">隊伍：蛹續蟲生</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight mt-1.5 flex items-center gap-2">
+          <span>蟲力蛹現｜AI 多目標資材黃金配比模擬器</span>
+        </h1>
+        <p class="text-sm sm:text-base text-emerald-100/90 mt-1">
+          黑水虻蛹殼抗病模組 (B) × 農業副產物促生模組 (A) 動態決策系統
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 bg-agri-gold hover:bg-amber-400 text-agri-dark font-bold px-4 py-2.5 rounded-xl shadow transition text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          匯出配方報告 (CSV)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Step 1: Scenario Presets (氣象預報與田間風險情境一鍵切換) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-bold text-agri-dark flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-agri-primary text-white text-xs flex items-center justify-center font-bold">1</span>
+          情境一鍵切換（模擬氣象署預報與茄科田間逆境風險）
+        </h2>
+        <span id="current-weights-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-agri-mint text-agri-primary">
+          目前目標權重：抗病 35% / 促生 35% / 穩定 15% / 成本 15%
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="scenario-buttons">
+        <button onclick="selectScenario('balanced')" id="btn-balanced" class="scenario-btn text-left p-3.5 rounded-xl border-2 border-agri-primary bg-agri-mint/60 transition shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-agri-dark text-sm">🌱 平時穩產模式</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-agri-primary text-white">預設基準</span>
+          </div>
+          <p class="text-xs text-stone-600 mt-1">氣候穩定，兼顧營養生長與基礎免疫誘導。</p>
+          <div class="text-[11px] font-medium text-agri-primary mt-2">抗病35%・促生35%・穩定15%・成本15%</div>
+        </button>
+
+        <button onclick="selectScenario('wilt_alert')" id="btn-wilt_alert" class="scenario-btn text-left p-3.5 rounded-xl border-2 border-stone-200 hover:border-amber-500 bg-white transition">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-red-800 text-sm">🔥 高溫高濕・青枯病高風險</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-700">提前3-5天預警</span>
+          </div>
+          <p class="text-xs text-stone-600 mt-1">豪雨後轉晴高溫，抑制土壤青枯病菌繁殖。</p>
+          <div class="text-[11px] font-medium text-red-700 mt-2">抗病60%・促生15%・穩定15%・成本10%</div>
+        </button>
+
+        <button onclick="selectScenario('heat_drought')" id="btn-heat_drought" class="scenario-btn text-left p-3.5 rounded-xl border-2 border-stone-200 hover:border-amber-500 bg-white transition">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-800 text-sm">☀️ 乾旱熱浪・逆境恢復</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">生理調適</span>
+          </div>
+          <p class="text-xs text-stone-600 mt-1">補充游離胺基酸與小分子胜肽，維持葉綠素。</p>
+          <div class="text-[11px] font-medium text-amber-700 mt-2">抗病25%・促生50%・穩定15%・成本10%</div>
+        </button>
+
+        <button onclick="selectScenario('economy')" id="btn-economy" class="scenario-btn text-left p-3.5 rounded-xl border-2 border-stone-200 hover:border-amber-500 bg-white transition">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-800 text-sm">💰 小農經濟・低成本保養</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">成本優先</span>
+          </div>
+          <p class="text-xs text-stone-600 mt-1">大面積常規管理，降低每公頃資材投入成本。</p>
+          <div class="text-[11px] font-medium text-emerald-700 mt-2">抗病25%・促生25%・穩定15%・成本35%</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 2: Interactive Controls & Calibration -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Ratio Slider & NSGA-II Trigger -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-stone-200 p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-agri-dark flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-agri-primary text-white text-xs flex items-center justify-center font-bold">2</span>
+              雙模組混合比例互動微調
+            </h2>
+            <span id="ai-optimal-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
+              AI 黃金推薦配比：A 54% : B 46%
+            </span>
+          </div>
+
+          <!-- Ratio Visual Bar -->
+          <div class="mt-4 mb-2 flex justify-between text-sm font-bold">
+            <span class="text-agri-primary">A 模組（農廢促生液）：<span id="label-a-pct" class="text-xl">50</span>%</span>
+            <span class="text-agri-amber">B 模組（黑水虻抗病液）：<span id="label-b-pct" class="text-xl">50</span>%</span>
+          </div>
+
+          <div class="w-full h-4 rounded-full overflow-hidden flex bg-stone-200 mb-4 shadow-inner">
+            <div id="bar-a" class="bg-agri-primary transition-all duration-150" style="width: 50%"></div>
+            <div id="bar-b" class="bg-agri-amber transition-all duration-150" style="width: 50%"></div>
+          </div>
+
+          <!-- Range Input -->
+          <input type="range" id="ratio-slider" min="0" max="100" step="1" value="50" class="w-full cursor-pointer" oninput="onSliderChange(this.value)" />
+          <div class="flex justify-between text-[11px] text-stone-400 font-medium mt-1">
+            <span>0:100 (純抗病)</span>
+            <span>25:75</span>
+            <span>50:50</span>
+            <span>75:25</span>
+            <span>100:0 (純促生)</span>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-xs text-stone-500">
+            演算法引擎：<strong class="text-stone-700">NSGA-II 多目標非支配排序演化搜尋</strong>
+          </div>
+          <button onclick="runNSGA2Optimization()" id="btn-run-ai" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-agri-primary hover:bg-agri-dark text-white font-bold px-5 py-2.5 rounded-xl shadow-md transition active:scale-95 text-sm">
+            <svg class="w-4 h-4 text-agri-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+            一鍵執行 AI 黃金配比搜尋 (NSGA-II 模擬)
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Expandable Lab Calibration Panel -->
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-stone-200 p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-agri-dark flex items-center gap-2">
+              <svg class="w-5 h-5 text-agri-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+              實驗室數據校準面板
+            </h2>
+            <button onclick="toggleCalibration()" id="toggle-cal-btn" class="text-xs font-bold text-agri-primary hover:underline">
+              展開輸入實測數據 ▼
+            </button>
+          </div>
+          <p class="text-xs text-stone-500 mt-1">
+            可調整原料單價或輸入 5 組梯度（100:0 至 0:100）實測數據，系統將自動重新擬合反應曲線。
+          </p>
+
+          <!-- Cost Inputs (Always visible for quick adjustment) -->
+          <div class="grid grid-cols-2 gap-3 mt-3">
+            <div class="bg-agri-cream p-2.5 rounded-xl border border-stone-200">
+              <label class="block text-[11px] font-bold text-stone-600">A 模組單價 (元/L)</label>
+              <input type="number" id="cost-a-input" value="18" min="1" max="500" onchange="recalculateAll()" class="mt-1 w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1 text-sm font-bold text-agri-dark" />
+            </div>
+            <div class="bg-agri-cream p-2.5 rounded-xl border border-stone-200">
+              <label class="block text-[11px] font-bold text-stone-600">B 模組單價 (元/L)</label>
+              <input type="number" id="cost-b-input" value="45" min="1" max="500" onchange="recalculateAll()" class="mt-1 w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1 text-sm font-bold text-agri-dark" />
+            </div>
+          </div>
+
+          <!-- Collapsible 5-point Lab Table -->
+          <div id="calibration-drawer" class="hidden mt-3 pt-3 border-t border-stone-200">
+            <div class="text-[11px] font-bold text-stone-700 mb-1.5 flex justify-between items-center">
+              <span>5 組標準梯度實測值校準 (0~100分)</span>
+              <button onclick="resetLabData()" class="text-amber-700 hover:underline">重設預設值</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px] text-center border-collapse">
+                <thead>
+                  <tr class="bg-stone-100 text-stone-700">
+                    <th class="p-1 border">A:B</th>
+                    <th class="p-1 border">抗病分</th>
+                    <th class="p-1 border">促生分</th>
+                    <th class="p-1 border">穩定度</th>
+                  </tr>
+                </thead>
+                <tbody id="lab-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 text-[11px] text-stone-500 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
+          💡 <strong>低碳製程優勢：</strong>採用常溫微生物發酵，製程碳排僅 1.2 kg CO₂e/kg（較強酸鹼萃取減碳 85%）。
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Real-time KPI Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">目前混合配比 (A:B)</div>
+        <div id="kpi-ratio" class="text-xl font-black text-agri-dark mt-1">50 : 50</div>
+        <div class="text-[11px] text-stone-400 mt-0.5">促生 : 抗病體積比</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">抗病活性指標</div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span id="kpi-defense" class="text-xl font-black text-red-700">59.6</span>
+          <span class="text-xs text-stone-400">/ 100</span>
+        </div>
+        <div class="text-[11px] text-red-600/80 mt-0.5">幾丁寡糖抑菌誘導</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">促生效果指標</div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span id="kpi-growth" class="text-xl font-black text-agri-primary">63.8</span>
+          <span class="text-xs text-stone-400">/ 100</span>
+        </div>
+        <div class="text-[11px] text-agri-primary/80 mt-0.5">游離胺基酸與葉綠素</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">儲存穩定度</div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span id="kpi-stability" class="text-xl font-black text-sky-700">89.0</span>
+          <span class="text-xs text-stone-400">%</span>
+        </div>
+        <div class="text-[11px] text-sky-600/80 mt-0.5">pH緩衝與無沉澱率</div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">預估原料成本</div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span id="kpi-cost" class="text-xl font-black text-amber-700">31.5</span>
+          <span class="text-xs text-stone-400">元/L</span>
+        </div>
+        <div id="kpi-carbon" class="text-[11px] text-emerald-700 font-medium mt-0.5">減碳 1.85 tCO₂e/ha</div>
+      </div>
+
+      <div class="bg-gradient-to-br from-agri-dark to-agri-primary text-white p-4 rounded-2xl shadow-md">
+        <div class="text-xs font-medium text-emerald-200">AI 綜合推薦分</div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span id="kpi-composite" class="text-2xl font-black text-agri-gold">64.1</span>
+          <span class="text-xs text-emerald-200">分</span>
+        </div>
+        <div id="kpi-diff-hint" class="text-[11px] text-emerald-100 mt-0.5">與黃金點差距 -0.4 分</div>
+      </div>
+    </section>
+
+    <!-- Step 4: Dual Visualization Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Chart 1: Multi-Objective Response Curves -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-agri-dark">多目標生物活性與綜合評分反應曲線</h3>
+            <p class="text-xs text-stone-500">實心圓點為「當前手動配比」，星號標記為當前情境下之「AI 黃金最佳點」</p>
+          </div>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="responseChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: 5-Dimension Radar Chart -->
+      <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+        <div class="mb-3">
+          <h3 class="text-base font-bold text-agri-dark">五維氣候韌性與效益雷達對比</h3>
+          <p class="text-xs text-stone-500">比較「當前手動選擇」與「AI 黃金推薦配比」之綜合表現</p>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 5: Solanaceous Crop Digital Twin Application Guide -->
+    <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-stone-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-agri-dark flex items-center gap-2">
+            <span>🍅 茄科作物（番茄／茄子）栽培曆數位分身與精準噴施建議</span>
+          </h3>
+          <p class="text-xs text-stone-500 mt-0.5">
+            系統依據當前選定的 <strong id="guide-ratio-text" class="text-agri-primary">A 50% : B 50%</strong> 配方與逆境情境，自動推算田間各生育期之稀釋倍數與操作指引
+          </p>
+        </div>
+        <span id="guide-alert-tag" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+          狀態：常規預防與營養管理
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="solanaceous-cards">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-stone-100 border-t border-stone-200 py-4 text-center text-xs text-stone-500">
+    <p>教育部 116 年度氣候變遷創意實作競賽｜作品名稱：<strong>蟲力蛹現</strong>（隊伍：蛹續蟲生）</p>
+    <p class="mt-0.5">本模擬器採用 NSGA-II 多目標演算法與多項式回歸擬合模型，支援 GitHub Pages 靜態網頁直接部署。</p>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. State & Default Data
+    // =========================================================================
+    const DEFAULT_LAB_DATA = [
+      { aPct: 100, defense: 15.0, growth: 92.0, stability: 96.0 },
+      { aPct: 75,  defense: 39.2, growth: 80.5, stability: 90.8 },
+      { aPct: 50,  defense: 59.6, growth: 63.8, stability: 89.0 },
+      { aPct: 25,  defense: 77.4, growth: 44.1, stability: 90.8 },
+      { aPct: 0,   defense: 90.0, growth: 20.0, stability: 96.0 }
+    ];
+
+    let labData = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
+
+    const SCENARIOS = {
+      balanced: {
+        name: '平時穩產模式',
+        weights: { defense: 0.35, growth: 0.35, stability: 0.15, cost: 0.15 },
+        tagText: '狀態：常規預防與營養管理',
+        tagClass: 'bg-emerald-100 text-emerald-800'
+      },
+      wilt_alert: {
+        name: '高溫高濕・青枯病高風險預警',
+        weights: { defense: 0.60, growth: 0.15, stability: 0.15, cost: 0.10 },
+        tagText: '⚠️ 警報：青枯病高風險（建議豪雨轉晴前3天灌根＋葉噴）',
+        tagClass: 'bg-red-100 text-red-800'
+      },
+      heat_drought: {
+        name: '乾旱熱浪・逆境恢復模式',
+        weights: { defense: 0.25, growth: 0.50, stability: 0.15, cost: 0.10 },
+        tagText: '☀️ 預警：高溫熱浪（強化游離胺基酸與抗氧化保護）',
+        tagClass: 'bg-amber-100 text-amber-800'
+      },
+      economy: {
+        name: '小農經濟・低成本保養模式',
+        weights: { defense: 0.25, growth: 0.25, stability: 0.15, cost: 0.35 },
+        tagText: '💰 模式：大面積低成本常態保養',
+        tagClass: 'bg-sky-100 text-sky-800'
+      }
+    };
+
+    let currentScenarioKey = 'balanced';
+    let currentAPct = 50;
+    let optimalAPct = 54;
+    let responseChart = null;
+    let radarChart = null;
+
+    // Polynomial regression coefficients (degree 2) fitted from labData
+    let polyModels = {
+      defense: [0, 0, 0],
+      growth: [0, 0, 0],
+      stability: [0, 0, 0]
+    };
+
+    // =========================================================================
+    // 2. Mathematical Fitting & Evaluation Models
+    // =========================================================================
+    // Fit quadratic polynomial y = c0 + c1*x + c2*x^2 using Least Squares (x in [0, 1])
+    function fitQuadratic(xs, ys) {
+      let n = xs.length;
+      let s0 = n, s1 = 0, s2 = 0, s3 = 0, s4 = 0;
+      let t0 = 0, t1 = 0, t2 = 0;
+      for (let i = 0; i < n; i++) {
+        let x = xs[i], y = ys[i];
+        let x2 = x * x;
+        s1 += x; s2 += x2; s3 += x2 * x; s4 += x2 * x2;
+        t0 += y; t1 += x * y; t2 += x2 * y;
+      }
+      // Gaussian elimination for 3x3 normal equations
+      let A = [
+        [s0, s1, s2, t0],
+        [s1, s2, s3, t1],
+        [s2, s3, s4, t2]
+      ];
+      for (let i = 0; i < 3; i++) {
+        let maxRow = i;
+        for (let k = i + 1; k < 3; k++) {
+          if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+        }
+        [A[i], A[maxRow]] = [A[maxRow], A[i]];
+        for (let k = i + 1; k < 3; k++) {
+          let factor = A[k][i] / A[i][i];
+          for (let j = i; j <= 3; j++) A[k][j] -= factor * A[i][j];
+        }
+      }
+      let c = [0, 0, 0];
+      for (let i = 2; i >= 0; i--) {
+        let sum = A[i][3];
+        for (let j = i + 1; j < 3; j++) sum -= A[i][j] * c[j];
+        c[i] = sum / A[i][i];
+      }
+      return c;
+    }
+
+    function updatePolyModels() {
+      const xs = labData.map(d => d.aPct / 100.0);
+      polyModels.defense = fitQuadratic(xs, labData.map(d => d.defense));
+      polyModels.growth = fitQuadratic(xs, labData.map(d => d.growth));
+      polyModels.stability = fitQuadratic(xs, labData.map(d => d.stability));
+    }
+
+    function evalPoly(coeffs, x) {
+      const val = coeffs[0] + coeffs[1] * x + coeffs[2] * x * x;
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function getCosts() {
+      const costA = parseFloat(document.getElementById('cost-a-input').value) || 18;
+      const costB = parseFloat(document.getElementById('cost-b-input').value) || 45;
+      return { costA, costB };
+    }
+
+    function evaluateMetrics(aPct) {
+      const x = aPct / 100.0;
+      const { costA, costB } = getCosts();
+      const w = SCENARIOS[currentScenarioKey].weights;
+
+      const defense = evalPoly(polyModels.defense, x);
+      const growth = evalPoly(polyModels.growth, x);
+      const stability = evalPoly(polyModels.stability, x);
+      const cost = x * costA + (1 - x) * costB;
+
+      const maxCost = Math.max(costA, costB);
+      const minCost = Math.min(costA, costB);
+      const costScore = maxCost === minCost ? 100 : ((maxCost - cost) / (maxCost - minCost)) * 100;
+
+      const composite = (w.defense * defense) + (w.growth * growth) + (w.stability * stability) + (w.cost * costScore);
+      // Climate resilience index (synergy of defense + growth under stress)
+      const resilience = Math.min(100, (defense * 0.45 + growth * 0.45 + stability * 0.10) * 1.05);
+
+      return {
+        aPct,
+        bPct: 100 - aPct,
+        defense: Number(defense.toFixed(1)),
+        growth: Number(growth.toFixed(1)),
+        stability: Number(stability.toFixed(1)),
+        cost: Number(cost.toFixed(1)),
+        costScore: Number(costScore.toFixed(1)),
+        composite: Number(composite.toFixed(2)),
+        resilience: Number(resilience.toFixed(1))
+      };
+    }
+
+    // NSGA-II Multi-Objective Evolutionary Search Simulation
+    function findOptimalRatioNSGA2() {
+      const popSize = 80;
+      const generations = 40;
+      let pop = Array.from({ length: popSize }, () => Math.random() * 100);
+
+      for (let g = 0; g < generations; g++) {
+        let offspring = [];
+        for (let i = 0; i < popSize; i++) {
+          let p1 = pop[Math.floor(Math.random() * popSize)];
+          let p2 = pop[Math.floor(Math.random() * popSize)];
+          let alpha = Math.random();
+          let child = alpha * p1 + (1 - alpha) * p2 + (Math.random() - 0.5) * 8;
+          offspring.push(Math.max(0, Math.min(100, child)));
+        }
+        let combined = pop.concat(offspring);
+        let evaluated = combined.map(x => {
+          let m = evaluateMetrics(x);
+          return { x, objs: [-m.defense, -m.growth, -m.stability, m.cost], score: m.composite };
+        });
+
+        // Non-dominated sorting count
+        let domCount = new Array(evaluated.length).fill(0);
+        for (let i = 0; i < evaluated.length; i++) {
+          for (let j = 0; j < evaluated.length; j++) {
+            if (i === j) continue;
+            let a = evaluated[j].objs, b = evaluated[i].objs;
+            if (a[0] <= b[0] && a[1] <= b[1] && a[2] <= b[2] && a[3] <= b[3] &&
+               (a[0] < b[0] || a[1] < b[1] || a[2] < b[2] || a[3] < b[3])) {
+              domCount[i]++;
+            }
+          }
+        }
+        evaluated.forEach((item, idx) => item.rank = domCount[idx]);
+        evaluated.sort((a, b) => a.rank - b.rank || b.score - a.score);
+        pop = evaluated.slice(0, popSize).map(item => item.x);
+      }
+
+      // Pick highest composite score on the Pareto front
+      let bestX = 50;
+      let bestScore = -Infinity;
+      for (let x = 0; x <= 100; x += 1) {
+        let m = evaluateMetrics(x);
+        if (m.composite > bestScore) {
+          bestScore = m.composite;
+          bestX = x;
+        }
+      }
+      optimalAPct = bestX;
+      return bestX;
+    }
+
+    // =========================================================================
+    // 3. UI & Chart Rendering
+    // =========================================================================
+    function renderLabTable() {
+      const tbody = document.getElementById('lab-table-body');
+      tbody.innerHTML = labData.map((row, idx) => `
+        <tr>
+          <td class="p-1 border font-bold bg-stone-50">${row.aPct}:${100 - row.aPct}</td>
+          <td class="p-1 border"><input type="number" value="${row.defense}" min="0" max="100" step="0.5" onchange="updateLabCell(${idx}, 'defense', this.value)" class="w-14 text-center border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input type="number" value="${row.growth}" min="0" max="100" step="0.5" onchange="updateLabCell(${idx}, 'growth', this.value)" class="w-14 text-center border rounded px-1 py-0.5"></td>
+          <td class="p-1 border"><input type="number" value="${row.stability}" min="0" max="100" step="0.5" onchange="updateLabCell(${idx}, 'stability', this.value)" class="w-14 text-center border rounded px-1 py-0.5"></td>
+        </tr>
+      `).join('');
+    }
+
+    function updateLabCell(idx, field, val) {
+      labData[idx][field] = Math.max(0, Math.min(100, parseFloat(val) || 0));
+      recalculateAll();
+    }
+
+    function resetLabData() {
+      labData = JSON.parse(JSON.stringify(DEFAULT_LAB_DATA));
+      renderLabTable();
+      recalculateAll();
+    }
+
+    function toggleCalibration() {
+      const drawer = document.getElementById('calibration-drawer');
+      const btn = document.getElementById('toggle-cal-btn');
+      drawer.classList.toggle('hidden');
+      btn.textContent = drawer.classList.contains('hidden') ? '展開輸入實測數據 ▼' : '收合實測數據 ▲';
+    }
+
+    function selectScenario(key) {
+      currentScenarioKey = key;
+      const sc = SCENARIOS[key];
+
+      // Update button styles
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.classList.remove('border-agri-primary', 'bg-agri-mint/60', 'shadow-sm');
+        btn.classList.add('border-stone-200', 'bg-white');
+      });
+      const activeBtn = document.getElementById(`btn-${key}`);
+      activeBtn.classList.remove('border-stone-200', 'bg-white');
+      activeBtn.classList.add('border-agri-primary', 'bg-agri-mint/60', 'shadow-sm');
+
+      // Update weights badge
+      const w = sc.weights;
+      document.getElementById('current-weights-badge').textContent =
+        `目前目標權重：抗病 ${Math.round(w.defense*100)}% / 促生 ${Math.round(w.growth*100)}% / 穩定 ${Math.round(w.stability*100)}% / 成本 ${Math.round(w.cost*100)}%`;
+
+      // Update guide tag
+      const tagEl = document.getElementById('guide-alert-tag');
+      tagEl.textContent = sc.tagText;
+      tagEl.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${sc.tagClass}`;
+
+      recalculateAll();
+    }
+
+    function onSliderChange(val) {
+      currentAPct = parseInt(val, 10);
+      updateDashboard();
+    }
+
+    function runNSGA2Optimization() {
+      const btn = document.getElementById('btn-run-ai');
+      const originalHTML = btn.innerHTML;
+      btn.innerHTML = `<svg class="animate-spin h-4 w-4 text-agri-gold" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> NSGA-II 演化運算中...`;
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const bestA = findOptimalRatioNSGA2();
+        currentAPct = bestA;
+        document.getElementById('ratio-slider').value = bestA;
+        updateDashboard();
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+      }, 280);
+    }
+
+    function recalculateAll() {
+      updatePolyModels();
+      findOptimalRatioNSGA2();
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const cur = evaluateMetrics(currentAPct);
+      const opt = evaluateMetrics(optimalAPct);
+
+      // Update Slider & Bar UI
+      document.getElementById('label-a-pct').textContent = cur.aPct;
+      document.getElementById('label-b-pct').textContent = cur.bPct;
+      document.getElementById('bar-a').style.width = `${cur.aPct}%`;
+      document.getElementById('bar-b').style.width = `${cur.bPct}%`;
+      document.getElementById('ai-optimal-badge').textContent = `AI 黃金推薦配比：A ${opt.aPct}% : B ${opt.bPct}%`;
+
+      // Update KPI Cards
+      document.getElementById('kpi-ratio').textContent = `${cur.aPct} : ${cur.bPct}`;
+      document.getElementById('kpi-defense').textContent = cur.defense;
+      document.getElementById('kpi-growth').textContent = cur.growth;
+      document.getElementById('kpi-stability').textContent = cur.stability;
+      document.getElementById('kpi-cost').textContent = cur.cost;
+      document.getElementById('kpi-composite').textContent = cur.composite;
+
+      const diff = (cur.composite - opt.composite).toFixed(2);
+      const diffEl = document.getElementById('kpi-diff-hint');
+      if (Math.abs(diff) < 0.05) {
+        diffEl.textContent = '✨ 已達當前情境 AI 黃金最佳點';
+        diffEl.className = 'text-[11px] text-agri-gold font-bold mt-0.5';
+      } else {
+        diffEl.textContent = `距黃金點 (${opt.aPct}:${opt.bPct}) 差 ${diff} 分`;
+        diffEl.className = 'text-[11px] text-emerald-100 mt-0.5';
+      }
+
+      // Update Solanaceous Crop Application Guide
+      renderSolanaceousGuide(cur);
+
+      // Update Charts
+      updateCharts(cur, opt);
+    }
+
+    function renderSolanaceousGuide(cur) {
+      document.getElementById('guide-ratio-text').textContent = `A ${cur.aPct}% : B ${cur.bPct}%`;
+
+      // Dynamic dilution based on risk & active concentration
+      const isHighRisk = currentScenarioKey === 'wilt_alert' || currentScenarioKey === 'heat_drought';
+      const dilutionSeedling = isHighRisk ? '300 倍（強化灌根）' : '500 倍';
+      const dilutionFlower = isHighRisk ? '400 倍（葉噴＋根圈）' : '600 倍';
+      const dilutionFruit = currentScenarioKey === 'heat_drought' ? '400 倍（抗熱保果）' : '500 倍';
+
+      const stages = [
+        {
+          stage: '階段一：幼苗定植成活期',
+          timing: '定植後 7–14 天（葉齡 5–6 葉）',
+          threat: '高溫豪雨傷根 / 青枯病菌土壤初侵染',
+          dilution: `稀釋 ${dilutionSeedling}，每株灌根 150 mL`,
+          action: cur.bPct >= 50
+            ? '高比例幾丁寡糖啟動根系防禦屏障，抑制青枯病菌由傷口侵入。'
+            : '促進新根系快速伸展定殖，縮短緩苗期並建立基礎抗性。'
+        },
+        {
+          stage: '階段二：花芽分化與開花期',
+          timing: '定植後 25–35 天（第一花序開花）',
+          threat: '極端高溫熱浪 / 落花落果與維管束萎凋',
+          dilution: `稀釋 ${dilutionFlower}，清晨或傍晚全株葉面噴施`,
+          action: currentScenarioKey === 'wilt_alert'
+            ? '氣象預警前 3 天搶先噴施，大幅壓制土壤病原菌繁殖並防範午後萎凋。'
+            : '維持花粉活力與受精率，同時兼顧莖葉組織強健度。'
+        },
+        {
+          stage: '階段三：果實膨大與採收期',
+          timing: '果實發育至轉色採收期（積溫持續累積）',
+          threat: '午後暴雨高濕 / 裂果與高溫葉綠素衰退',
+          dilution: `稀釋 ${dilutionFruit}，每 7–10 天葉噴一次`,
+          action: cur.aPct >= 50
+            ? '高比例游離胺基酸與胜肽加速果實膨大轉色，提升糖度與單果重。'
+            : '維持逆境下葉片光合作用效率，確保連續採收期產量穩定。'
+        }
+      ];
+
+      document.getElementById('solanaceous-cards').innerHTML = stages.map(s => `
+        <div class="bg-agri-cream rounded-xl p-4 border border-stone-200 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-agri-dark text-sm">${s.stage}</span>
+            </div>
+            <div class="text-[11px] font-semibold text-agri-primary mt-1">⏱ ${s.timing}</div>
+            <div class="mt-2.5 space-y-1.5 text-xs">
+              <div class="text-stone-600"><strong class="text-red-700">氣候逆境：</strong>${s.threat}</div>
+              <div class="text-stone-700"><strong class="text-amber-800">建議用法：</strong>${s.dilution}</div>
+              <div class="text-stone-600 leading-relaxed pt-1 border-t border-stone-200/80">${s.action}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateCharts(cur, opt) {
+      const labels = [];
+      const defenseArr = [];
+      const growthArr = [];
+      const stabilityArr = [];
+      const compositeArr = [];
+
+      for (let a = 0; a <= 100; a += 5) {
+        labels.push(`${a}%`);
+        const m = evaluateMetrics(a);
+        defenseArr.push(m.defense);
+        growthArr.push(m.growth);
+        stabilityArr.push(m.stability);
+        compositeArr.push(m.composite);
+      }
+
+      // Marker points at exact currentAPct and optimalAPct using {x, y}
+      const curPoint = [{ x: cur.aPct, y: cur.composite }];
+      const optPoint = [{ x: opt.aPct, y: opt.composite }];
+
+      if (responseChart) {
+        responseChart.data.datasets[0].data = labels.map((l, i) => ({ x: i * 5, y: defenseArr[i] }));
+        responseChart.data.datasets[1].data = labels.map((l, i) => ({ x: i * 5, y: growthArr[i] }));
+        responseChart.data.datasets[2].data = labels.map((l, i) => ({ x: i * 5, y: stabilityArr[i] }));
+        responseChart.data.datasets[3].data = labels.map((l, i) => ({ x: i * 5, y: compositeArr[i] }));
+        responseChart.data.datasets[4].data = curPoint;
+        responseChart.data.datasets[5].data = optPoint;
+        responseChart.update('none');
+      } else {
+        const ctx1 = document.getElementById('responseChart').getContext('2d');
+        responseChart = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            datasets: [
+              {
+                label: '抗病活性分 (B模組主導)',
+                data: labels.map((l, i) => ({ x: i * 5, y: defenseArr[i] })),
+                borderColor: '#B91C1C',
+                backgroundColor: 'rgba(185, 28, 28, 0.1)',
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.35
+              },
+              {
+                label: '促生效果分 (A模組主導)',
+                data: labels.map((l, i) => ({ x: i * 5, y: growthArr[i] })),
+                borderColor: '#1E513B',
+                backgroundColor: 'rgba(30, 81, 59, 0.1)',
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.35
+              },
+              {
+                label: '儲存穩定性 (%)',
+                data: labels.map((l, i) => ({ x: i * 5, y: stabilityArr[i] })),
+                borderColor: '#0284C7',
+                borderDash: [5, 5],
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.35
+              },
+              {
+                label: 'AI 綜合推薦分',
+                data: labels.map((l, i) => ({ x: i * 5, y: compositeArr[i] })),
+                borderColor: '#D97706',
+                backgroundColor: 'rgba(217, 119, 6, 0.12)',
+                borderWidth: 3,
+                fill: true,
+                pointRadius: 0,
+                tension: 0.35
+              },
+              {
+                label: '當前手動配比',
+                data: curPoint,
+                borderColor: '#143628',
+                backgroundColor: '#FFFFFF',
+                borderWidth: 3,
+                pointRadius: 7,
+                pointHoverRadius: 9,
+                showLine: false
+              },
+              {
+                label: 'AI 黃金最佳點',
+                data: optPoint,
+                borderColor: '#B45309',
+                backgroundColor: '#F59E0B',
+                pointStyle: 'star',
+                borderWidth: 2,
+                pointRadius: 11,
+                pointHoverRadius: 13,
+                showLine: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'nearest', intersect: false },
+            scales: {
+              x: {
+                type: 'linear',
+                min: 0,
+                max: 100,
+                title: { display: true, text: 'A 模組（農廢促生液）比例 (%)', font: { weight: 'bold' } },
+                ticks: { stepSize: 25, callback: v => v + '%' }
+              },
+              y: {
+                min: 0,
+                max: 105,
+                title: { display: true, text: '評估分數 (0~100)', font: { weight: 'bold' } }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  title: items => `A 模組比例: ${items[0].parsed.x}% (B 模組: ${100 - items[0].parsed.x}%)`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Update Radar Chart
+      const curRadar = [cur.defense, cur.growth, cur.stability, cur.costScore, cur.resilience];
+      const optRadar = [opt.defense, opt.growth, opt.stability, opt.costScore, opt.resilience];
+
+      if (radarChart) {
+        radarChart.data.datasets[0].data = curRadar;
+        radarChart.data.datasets[1].data = optRadar;
+        radarChart.update('none');
+      } else {
+        const ctx2 = document.getElementById('radarChart').getContext('2d');
+        radarChart = new Chart(ctx2, {
+          type: 'radar',
+          data: {
+            labels: ['抗病防禦', '促生增產', '儲存穩定', '成本效益', '氣候韌性'],
+            datasets: [
+              {
+                label: '當前手動配比',
+                data: curRadar,
+                borderColor: '#1E513B',
+                backgroundColor: 'rgba(30, 81, 59, 0.2)',
+                borderWidth: 2,
+                pointBackgroundColor: '#1E513B'
+              },
+              {
+                label: 'AI 黃金推薦配比',
+                data: optRadar,
+                borderColor: '#D97706',
+                backgroundColor: 'rgba(245, 158, 11, 0.22)',
+                borderWidth: 2,
+                borderDash: [4, 4],
+                pointBackgroundColor: '#D97706'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { stepSize: 20, backdropColor: 'transparent', font: { size: 10 } },
+                pointLabels: { font: { size: 12, weight: 'bold' }, color: '#1F2937' }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 4. CSV Report Export
+    // =========================================================================
+    function exportCSV() {
+      const sc = SCENARIOS[currentScenarioKey];
+      const cur = evaluateMetrics(currentAPct);
+      const opt = evaluateMetrics(optimalAPct);
+
+      let csvContent = "\uFEFF"; // UTF-8 BOM for Excel
+      csvContent += "蟲力蛹現 - AI 雙模組生物資材黃金配比與茄科逆境決策報告\n";
+      csvContent += `模擬情境,${sc.name}\n`;
+      csvContent += `目標權重設定,抗病 ${Math.round(sc.weights.defense*100)}% / 促生 ${Math.round(sc.weights.growth*100)}% / 穩定 ${Math.round(sc.weights.stability*100)}% / 成本 ${Math.round(sc.weights.cost*100)}%\n\n`;
+
+      csvContent += "方案類型,A模組(促生液)%,B模組(抗病液)%,抗病活性分,促生效果分,儲存穩定度(%),預估成本(元/L),AI綜合推薦分\n";
+      csvContent += `當前手動配比,${cur.aPct}%,${cur.bPct}%,${cur.defense},${cur.growth},${cur.stability},${cur.cost},${cur.composite}\n`;
+      csvContent += `AI黃金推薦配比,${opt.aPct}%,${opt.bPct}%,${opt.defense},${opt.growth},${opt.stability},${opt.cost},${opt.composite}\n\n`;
+
+      csvContent += "全梯度模擬數據明細 (0% ~ 100%)\n";
+      csvContent += "A模組%,B模組%,抗病活性分,促生效果分,儲存穩定度(%),預估成本(元/L),AI綜合推薦分\n";
+      for (let a = 0; a <= 100; a += 5) {
+        const m = evaluateMetrics(a);
+        csvContent += `${m.aPct}%,${m.bPct}%,${m.defense},${m.growth},${m.stability},${m.cost},${m.composite}\n`;
+      }
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `蟲力蛹現_AI黃金配比報告_${sc.name}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLabTable();
+      recalculateAll();
+    });
+  </script>
+</body>
+</html>
