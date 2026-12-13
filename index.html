@@ -313,47 +313,81 @@ html_content = """<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 分頁三：AI 葉片影像診斷（含層級一多維度防呆） ==================== -->
+    <!-- ==================== 分頁三：AI 葉片影像診斷（三維光譜＋形態＋田間特徵） ==================== -->
     <section id="panel-tab3" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- 左側：上傳照片與體驗範本 -->
+        <!-- 左側：上傳照片、補充特徵與體驗範本 -->
         <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
           <div class="border-b pb-3">
-            <h2 class="font-bold text-lg text-emerald-900">📷 步驟一：上傳田間葉片照片或選擇範本</h2>
-            <p class="text-xs text-gray-500 mt-0.5">內建 HSV 葉綠素光譜與葉脈邊緣梯度雙重檢核引擎</p>
+            <h2 class="font-bold text-lg text-emerald-900">📷 步驟一：上傳葉片照片與現場觀察</h2>
+            <p class="text-xs text-gray-500 mt-0.5">結合色彩光譜、皺縮形態、發病部位與生理恢復力綜合判讀</p>
           </div>
 
-          <label for="leafUpload" class="block border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/40 hover:bg-emerald-50 rounded-2xl p-6 text-center cursor-pointer transition">
-            <div class="text-3xl mb-2">📸</div>
+          <!-- 上傳區 -->
+          <label for="leafUpload" class="block border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/40 hover:bg-emerald-50 rounded-2xl p-5 text-center cursor-pointer transition">
+            <div class="text-3xl mb-1.5">📸</div>
             <div class="font-bold text-emerald-900 text-sm">點擊開啟相機拍照 或 從相簿上傳照片</div>
-            <div class="text-xs text-gray-500 mt-1">自動執行非植物過濾（排除色紙／雜物）並分析黃化與褐變比例</div>
+            <div class="text-xs text-gray-500 mt-1">自動標註病變熱區並過濾非植物畫面</div>
             <input type="file" id="leafUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
           </label>
 
+          <!-- 田間補充觀察選項（提升病理辨識準確度） -->
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-3">
+            <div>
+              <span class="text-xs font-bold text-gray-700 block mb-1.5">主要發生部位（輔助鑑別病害與缺素）：</span>
+              <div class="grid grid-cols-2 gap-1.5 text-xs">
+                <label class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500">
+                  <input type="radio" name="symptomPos" value="lower_wilting" checked onchange="reRunCurrentImage()" class="accent-emerald-700" />
+                  <span>下位老葉／單側下垂</span>
+                </label>
+                <label class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500">
+                  <input type="radio" name="symptomPos" value="top_curl" onchange="reRunCurrentImage()" class="accent-emerald-700" />
+                  <span>頂端新葉捲曲皺縮</span>
+                </label>
+                <label class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500">
+                  <input type="radio" name="symptomPos" value="stem_base" onchange="reRunCurrentImage()" class="accent-emerald-700" />
+                  <span>莖基部／葉柄褐變</span>
+                </label>
+                <label class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500">
+                  <input type="radio" name="symptomPos" value="whole_leaf" onchange="reRunCurrentImage()" class="accent-emerald-700" />
+                  <span>全株葉面斑點或黃化</span>
+                </label>
+              </div>
+            </div>
+
+            <label class="flex items-start gap-2 cursor-pointer pt-1 border-t border-gray-200">
+              <input type="checkbox" id="notRecoverEvening" checked onchange="reRunCurrentImage()" class="mt-0.5 accent-red-600 w-4 h-4" />
+              <span class="text-xs text-gray-700 font-medium">
+                <strong>傍晚降溫或澆水後仍無法恢復挺立</strong>（勾選代表維管束阻塞風險高，非單純午間曬昏）
+              </span>
+            </label>
+          </div>
+
+          <!-- 體驗範本 -->
           <div class="space-y-2 pt-1">
             <div class="text-xs font-bold text-gray-600">或點選「田間典型病徵體驗範本」快速演示：</div>
-            <button type="button" onclick="loadSampleCase('wilt')" class="w-full text-left p-3 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-between transition">
+            <button type="button" onclick="loadSampleCase('wilt')" class="w-full text-left p-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-between transition">
               <span class="text-xs font-bold text-red-900">🥀 範本 A：下位葉單側萎凋伴隨莖基褐變</span>
               <span class="text-xs font-bold text-red-700">測試 →</span>
             </button>
-            <button type="button" onclick="loadSampleCase('nitrogen')" class="w-full text-left p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between transition">
+            <button type="button" onclick="loadSampleCase('nitrogen')" class="w-full text-left p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between transition">
               <span class="text-xs font-bold text-amber-900">🍂 範本 B：全株老葉均勻淡黃、生長遲緩</span>
               <span class="text-xs font-bold text-amber-700">測試 →</span>
             </button>
-            <button type="button" onclick="loadSampleCase('heat')" class="w-full text-left p-3 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 flex items-center justify-between transition">
+            <button type="button" onclick="loadSampleCase('heat')" class="w-full text-left p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 flex items-center justify-between transition">
               <span class="text-xs font-bold text-orange-900">🔥 範本 C：連日高溫落花嚴重、葉緣微捲</span>
               <span class="text-xs font-bold text-orange-700">測試 →</span>
             </button>
           </div>
         </div>
 
-        <!-- 右側：診斷結果輸出 -->
+        <!-- 右側：診斷結果與熱區標註 -->
         <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 flex flex-col justify-between">
           <div id="diagResultBox" class="space-y-4">
             <div class="flex flex-col sm:flex-row gap-4 items-start">
-              <!-- 影像預覽與 Canvas 隱藏運算區 -->
-              <div class="w-full sm:w-44 h-44 rounded-xl bg-gray-100 border border-gray-200 overflow-hidden flex-shrink-0 flex items-center justify-center relative">
-                <img id="previewImg" src="" alt="葉片預覽" class="hidden w-full h-full object-cover" />
+              <!-- 影像與病變熱區疊加預覽 -->
+              <div class="w-full sm:w-48 h-48 rounded-xl bg-gray-100 border border-gray-200 overflow-hidden flex-shrink-0 flex items-center justify-center relative">
+                <canvas id="overlayCanvas" class="hidden w-full h-full object-cover"></canvas>
                 <div id="sampleGraphic" class="text-center p-3">
                   <div class="text-4xl mb-1">🌿</div>
                   <div class="text-xs font-bold text-gray-500">等待影像輸入</div>
@@ -370,10 +404,10 @@ html_content = """<!DOCTYPE html>
                   </span>
                 </div>
                 <h3 id="diagTitle" class="text-xl font-black text-gray-900">
-                  請上傳田間葉片照片進行光譜與紋理診斷
+                  請上傳田間葉片照片進行多維度病害診斷
                 </h3>
                 <p id="diagMetrics" class="text-xs text-gray-500 leading-relaxed">
-                  系統將自動檢測 HSV 葉綠素覆蓋率、葉脈邊緣梯度（排除色紙與純色雜物）、黃化指數及暗褐斑點比例，並結合微氣候給予雙模組處方。
+                  自動整合色彩光譜（綠化／黃化／褐變／白粉）、葉片失水皺縮紋理密度、莖基暗斑及田間氣象風險進行綜合判定。
                 </p>
               </div>
             </div>
@@ -392,14 +426,16 @@ html_content = """<!DOCTYPE html>
               </div>
             </div>
 
-            <!-- 非植物／色紙防呆警告區 -->
+            <!-- 非植物／色紙防呆警告區（簡潔直覺提示） -->
             <div id="diagWarningCard" class="hidden bg-red-50 border border-red-300 rounded-2xl p-4 space-y-2">
               <div class="font-bold text-red-900 text-sm flex items-center gap-1.5">
-                <span>🚫 影像檢核未通過：偵測為非植物葉片或純色人造物體</span>
+                <span>🚫 無法辨識為有效作物葉片</span>
               </div>
-              <p id="diagWarningReason" class="text-xs text-red-800 leading-relaxed"></p>
+              <p id="diagWarningReason" class="text-xs text-red-800 leading-relaxed">
+                畫面缺乏自然葉片紋理與葉綠素特徵（可能為非植物物體、人像或純色背景）。
+              </p>
               <div class="text-xs text-gray-600 pt-1">
-                👉 請將鏡頭對準真實茄科作物葉片（保留自然葉脈與田間背景）重新拍攝，或直接點擊左側「田間典型病徵體驗範本」查看診斷邏輯。
+                👉 請將鏡頭對準真實茄科作物葉片重新拍攝，或點選左側「田間典型病徵體驗範本」查看系統演示。
               </div>
             </div>
           </div>
@@ -419,6 +455,7 @@ html_content = """<!DOCTYPE html>
     // 全域狀態管理
     let currentRecommendation = { ratio: '25:75', dilution: '500' };
     let diagRecommendation = { ratio: '50:50', dilution: '500' };
+    let lastUploadedImage = null;
 
     // 分頁切換
     function switchTab(tabIndex) {
@@ -446,9 +483,9 @@ html_content = """<!DOCTYPE html>
       document.getElementById('selectedCropsText').textContent = label;
       document.getElementById('diagCropTag').textContent = `目標作物：${checked[0] || '大果番茄'}`;
       runRiskAssessment();
+      if (lastUploadedImage) analyzeLeafImage(lastUploadedImage);
     }
 
-    // 點擊外部關閉下拉選單
     document.addEventListener('click', function(e) {
       const dropdown = document.getElementById('cropDropdown');
       const btn = e.target.closest('button[onclick="toggleCropDropdown()"]');
@@ -484,9 +521,7 @@ html_content = """<!DOCTYPE html>
       const humid = parseFloat(document.getElementById('humidInput').value) || 75;
       const hasWilt = document.getElementById('wiltHistory').checked;
 
-      // 計算熱緊迫分數
       let heatScore = Math.min(100, Math.max(15, Math.round((temp - 24) * 7.2)));
-      // 計算青枯病風險分數
       let wiltScore = Math.min(100, Math.max(15, Math.round((temp - 24) * 4.5 + (humid - 55) * 0.9 + (hasWilt ? 22 : 0))));
 
       document.getElementById('heatScoreText').textContent = `${heatScore} / 100`;
@@ -532,7 +567,6 @@ html_content = """<!DOCTYPE html>
       document.getElementById('dilutionText').textContent = `${dilution} 倍`;
     }
 
-    // 一鍵套用至分頁二
     function applyToCalculator() {
       document.getElementById('calcRatio').value = currentRecommendation.ratio;
       document.getElementById('calcDilution').value = currentRecommendation.dilution;
@@ -548,7 +582,6 @@ html_content = """<!DOCTYPE html>
       const ratioStr = document.getElementById('calcRatio').value;
       const dilution = parseFloat(document.getElementById('calcDilution').value) || 500;
 
-      // 換算成公頃 (ha)
       const unitToHa = {
         ping: 0.00033058,
         fen: 0.09699,
@@ -556,12 +589,10 @@ html_content = """<!DOCTYPE html>
         ha: 1.0
       };
       const ha = val * (unitToHa[unit] || 0.09699);
-      // 慣行田間噴施用水量基準：每公頃約 1000 公升（即每分地約 100 公升）
       const totalLiters = Math.max(0, ha * 1000);
       const tanks = totalLiters / tankCap;
 
       const [rA, rB] = ratioStr.split(':').map(Number);
-      // 每桶原液總量 (mL) = (桶容量 L * 1000 mL) / 稀釋倍數
       const perTankTotalMl = (tankCap * 1000) / dilution;
       const perTankAMl = perTankTotalMl * (rA / 100);
       const perTankBMl = perTankTotalMl * (rB / 100);
@@ -582,7 +613,7 @@ html_content = """<!DOCTYPE html>
       document.getElementById('totalB').textContent = `${Math.round(totalBMl)} mL`;
     }
 
-    // ==================== 分頁三：層級一精細影像特徵檢核演算法 ====================
+    // ==================== 分頁三：三維病害辨識＋病變熱區視覺標註 ====================
     function rgbToHsv(r, g, b) {
       r /= 255; g /= 255; b /= 255;
       const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -609,10 +640,9 @@ html_content = """<!DOCTYPE html>
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
-          const preview = document.getElementById('previewImg');
-          preview.src = e.target.result;
-          preview.classList.remove('hidden');
+          lastUploadedImage = img;
           document.getElementById('sampleGraphic').classList.add('hidden');
+          document.getElementById('overlayCanvas').classList.remove('hidden');
           analyzeLeafImage(img);
         };
         img.src = e.target.result;
@@ -620,27 +650,42 @@ html_content = """<!DOCTYPE html>
       reader.readAsDataURL(file);
     }
 
+    function reRunCurrentImage() {
+      if (lastUploadedImage) {
+        analyzeLeafImage(lastUploadedImage);
+      }
+    }
+
     function analyzeLeafImage(img) {
       const canvas = document.getElementById('analysisCanvas');
       const ctx = canvas.getContext('2d');
-      // 縮放至 160x160 進行快速且精細的像素與梯度運算
-      const size = 160;
+      const size = 180;
       canvas.width = size;
       canvas.height = size;
       ctx.drawImage(img, 0, 0, size, size);
 
+      // 繪製顯示用 Canvas（含原圖與後續異常熱區框）
+      const overlay = document.getElementById('overlayCanvas');
+      const oCtx = overlay.getContext('2d');
+      overlay.width = 240;
+      overlay.height = 240;
+      oCtx.drawImage(img, 0, 0, 240, 240);
+
       const imgData = ctx.getImageData(0, 0, size, size).data;
       const totalPixels = size * size;
 
-      let plantTonePixels = 0;      // 符合植物葉綠素/黃化/褐變光譜的像素
-      let healthyGreenPixels = 0;   // 健康綠色葉綠素像素
-      let yellowChlorosisPixels = 0;// 缺氮/萎凋黃化像素
-      let brownNecrosisPixels = 0;  // 褐變/病斑像素
-      let centerPlantPixels = 0;    // 中央九宮格核心區植物像素
+      let plantTonePixels = 0;
+      let healthyGreenPixels = 0;
+      let yellowChlorosisPixels = 0;
+      let brownNecrosisPixels = 0;
+      let powderyMildewPixels = 0; // 白粉／灰黴高亮度低飽和異常
+      let centerPlantPixels = 0;
       let centerTotalPixels = 0;
+      let stemAxisDarkPixels = 0;  // 莖基部局部暗褐條斑
 
       const lumMatrix = new Float32Array(totalPixels);
       const isPlantMask = new Uint8Array(totalPixels);
+      const anomalyType = new Uint8Array(totalPixels); // 1=黃化, 2=褐變, 3=皺縮高梯度
 
       for (let y = 0; y < size; y++) {
         for (let x = 0; x < size; x++) {
@@ -651,28 +696,35 @@ html_content = """<!DOCTYPE html>
           const lum = 0.299 * r + 0.587 * g + 0.114 * b;
           lumMatrix[idx] = lum;
 
-          // 超綠指數 Excess Green (ExG = 2G - R - B)
           const exG = 2 * g - r - b;
+          const validColor = s > 0.14 && v > 0.10 && v < 0.96;
 
-          // 排除過暗陰影、純白反光與極低飽和度的灰階背景
-          const validColor = s > 0.14 && v > 0.12 && v < 0.96;
-
-          // 1. 植物健康綠光譜 (Hue 62°~158°, 且具備合理 ExG)
-          const isGreenLeaf = validColor && h >= 62 && h <= 158 && exG > 12;
-          // 2. 葉片黃化光譜 (Hue 36°~62°)
+          const isGreenLeaf = validColor && h >= 62 && h <= 158 && exG > 10;
           const isYellowLeaf = validColor && h >= 36 && h < 62 && s > 0.22;
-          // 3. 葉片褐變/萎凋枯斑光譜 (Hue 12°~36°, 中低明度)
-          const isBrownLeaf = validColor && h >= 12 && h < 36 && v >= 0.14 && v <= 0.68;
+          const isBrownLeaf = validColor && h >= 10 && h < 36 && v >= 0.10 && v <= 0.65;
 
           if (isGreenLeaf || isYellowLeaf || isBrownLeaf) {
             plantTonePixels++;
             isPlantMask[idx] = 1;
-            if (isGreenLeaf) healthyGreenPixels++;
-            else if (isYellowLeaf) yellowChlorosisPixels++;
-            else if (isBrownLeaf) brownNecrosisPixels++;
+            if (isGreenLeaf) {
+              healthyGreenPixels++;
+            } else if (isYellowLeaf) {
+              yellowChlorosisPixels++;
+              anomalyType[idx] = 1;
+            } else if (isBrownLeaf) {
+              brownNecrosisPixels++;
+              anomalyType[idx] = 2;
+              if (x >= size * 0.35 && x <= size * 0.65) {
+                stemAxisDarkPixels++;
+              }
+            }
           }
 
-          // 統計中央區域 (x, y 介於 25% ~ 75%)
+          // 偵測白粉病特徵（偏綠白的高亮度低飽和覆蓋物，且周圍有植物色域）
+          if (s <= 0.16 && v >= 0.72 && v <= 0.95 && g >= r - 5 && g >= b - 5) {
+            powderyMildewPixels++;
+          }
+
           if (x >= size * 0.25 && x <= size * 0.75 && y >= size * 0.25 && y <= size * 0.75) {
             centerTotalPixels++;
             if (isPlantMask[idx]) centerPlantPixels++;
@@ -680,17 +732,24 @@ html_content = """<!DOCTYPE html>
         }
       }
 
-      // 計算植物區域內的「葉脈邊緣梯度 (Sobel 近似局部明暗對比)」與色階變異
+      // 計算葉脈與皺縮邊緣梯度 (Sobel 局部明暗變化)
       let edgeSum = 0;
       let maskedCount = 0;
+      let highCurlPixels = 0; // 失水捲曲皺縮的高頻陰影像素
+
       for (let y = 1; y < size - 1; y++) {
         for (let x = 1; x < size - 1; x++) {
           const idx = y * size + x;
           if (isPlantMask[idx]) {
             const gx = Math.abs(lumMatrix[idx + 1] - lumMatrix[idx - 1]);
             const gy = Math.abs(lumMatrix[idx + size] - lumMatrix[idx - size]);
-            edgeSum += (gx + gy);
+            const grad = gx + gy;
+            edgeSum += grad;
             maskedCount++;
+            if (grad > 68) {
+              highCurlPixels++;
+              if (anomalyType[idx] === 0) anomalyType[idx] = 3;
+            }
           }
         }
       }
@@ -705,66 +764,114 @@ html_content = """<!DOCTYPE html>
       const titleEl = document.getElementById('diagTitle');
       const metricsEl = document.getElementById('diagMetrics');
 
-      // 防呆關卡 1：非植物光譜比例過低（例如生活照、室內物品、人像）
-      if (plantRatio < 14 || centerPlantRatio < 15) {
+      // 防呆關卡：直接顯示「未偵測到有效作物葉片特徵」，不顯示技術百分比細節
+      if (plantRatio < 14 || centerPlantRatio < 15 || avgEdgeGradient < 6.8) {
         warnCard.classList.remove('hidden');
         presCard.classList.add('hidden');
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
-        statusBadge.textContent = '🚫 影像檢核未通過（非植物畫面）';
+        statusBadge.textContent = '🚫 影像檢核未通過';
         titleEl.textContent = '未偵測到有效作物葉片特徵';
-        metricsEl.textContent = `光譜分析：植物葉綠素/病徵色域僅佔 ${plantRatio.toFixed(1)}%（門檻需 ≥ 14%），中央對焦區覆蓋率 ${centerPlantRatio.toFixed(1)}%。`;
+        metricsEl.textContent = '請對準田間茄科作物葉片重新拍攝，或直接點選左側體驗範本。';
         document.getElementById('diagWarningReason').textContent =
-          '系統偵測畫面主要為非植物背景、室內物品或人像，已自動攔截並拒絕產生農學處方，避免田間誤判。';
+          avgEdgeGradient < 6.8 && plantRatio >= 14
+            ? '偵測為單一均勻色塊（疑似色紙或純色背景），缺乏自然葉脈紋理。'
+            : '畫面主要為非植物物體、人像或背景雜物，系統已自動攔截避免誤判。';
         return;
       }
 
-      // 防呆關卡 2：整片均勻純色物體（例如綠色色紙、單色塑膠袋、純色背景圖）
-      if (avgEdgeGradient < 6.8) {
-        warnCard.classList.remove('hidden');
-        presCard.classList.add('hidden');
-        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
-        statusBadge.textContent = '🚫 影像檢核未通過（疑似純色色紙／無葉脈紋理）';
-        titleEl.textContent = '偵測為單一均勻色塊，缺乏自然葉脈紋理';
-        metricsEl.textContent = `紋理梯度指數：${avgEdgeGradient.toFixed(2)}（自然葉片葉脈與細胞反光梯度需 ≥ 6.80）。`;
-        document.getElementById('diagWarningReason').textContent =
-          '雖然畫面包含綠色或黃色色域，但局部明暗梯度過低（色階極度均勻），符合綠色色紙、純色牆面或人造塑膠材質特徵，不符合真實植物葉片之葉脈結構。';
-        return;
+      // 繪製病變／皺縮熱區網格標註於預覽圖上 (6x6 區塊掃描)
+      const gridN = 6;
+      const cellW = size / gridN;
+      const scaleF = 240 / size;
+      for (let gy = 0; gy < gridN; gy++) {
+        for (let gx = 0; gx < gridN; gx++) {
+          let brownCnt = 0, yellowCnt = 0, curlCnt = 0, cellTotal = 0;
+          for (let py = Math.floor(gy * cellW); py < Math.floor((gy + 1) * cellW); py++) {
+            for (let px = Math.floor(gx * cellW); px < Math.floor((gx + 1) * cellW); px++) {
+              const t = anomalyType[py * size + px];
+              if (t === 1) yellowCnt++;
+              else if (t === 2) brownCnt++;
+              else if (t === 3) curlCnt++;
+              cellTotal++;
+            }
+          }
+          if (brownCnt / cellTotal > 0.16 || curlCnt / cellTotal > 0.28) {
+            oCtx.strokeStyle = 'rgba(239, 68, 68, 0.9)';
+            oCtx.lineWidth = 2;
+            oCtx.strokeRect(gx * cellW * scaleF + 2, gy * cellW * scaleF + 2, cellW * scaleF - 4, cellW * scaleF - 4);
+          } else if (yellowCnt / cellTotal > 0.25) {
+            oCtx.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+            oCtx.lineWidth = 2;
+            oCtx.strokeRect(gx * cellW * scaleF + 2, gy * cellW * scaleF + 2, cellW * scaleF - 4, cellW * scaleF - 4);
+          }
+        }
       }
 
-      // 通過真實葉片檢核，計算病徵佔比
+      // 通過真實葉片檢核，執行三維綜合病理推論
       warnCard.classList.add('hidden');
       presCard.classList.remove('hidden');
 
       const yellowShare = (yellowChlorosisPixels / plantTonePixels) * 100;
       const brownShare = (brownNecrosisPixels / plantTonePixels) * 100;
       const greenShare = (healthyGreenPixels / plantTonePixels) * 100;
+      const curlShare = (highCurlPixels / plantTonePixels) * 100;
+      const stemDarkShare = (stemAxisDarkPixels / plantTonePixels) * 100;
+      const mildewShare = (powderyMildewPixels / totalPixels) * 100;
+
+      const symptomPos = document.querySelector('input[name="symptomPos"]:checked').value;
+      const notRecover = document.getElementById('notRecoverEvening').checked;
+      const hasWiltHistory = document.getElementById('wiltHistory').checked;
       const cropName = document.getElementById('diagCropTag').textContent.replace('目標作物：', '');
 
-      metricsEl.textContent =
-        `✅ 通過自然葉片紋理檢核（梯度指數 ${avgEdgeGradient.toFixed(1)}）｜健康綠度 ${greenShare.toFixed(1)}%・黃化指數 ${yellowShare.toFixed(1)}%・褐變斑點 ${brownShare.toFixed(1)}%`;
+      // 判定青枯病「綠色萎凋」綜合指標（葉片失水皺縮高梯度 + 莖基暗斑 + 傍晚不恢復 + 發病部位）
+      const isGreenWilting =
+        (avgEdgeGradient >= 50 && curlShare >= 22) ||
+        (stemDarkShare >= 2.0 && (symptomPos === 'lower_wilting' || symptomPos === 'stem_base')) ||
+        (notRecover && (symptomPos === 'lower_wilting' || symptomPos === 'stem_base') && avgEdgeGradient >= 42);
 
-      if (brownShare >= 18) {
+      if (brownShare >= 16 || isGreenWilting) {
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
-        statusBadge.textContent = '🚨 高度疑似維管束病害／褐變逆境';
-        titleEl.textContent = `${cropName}葉片出現明顯褐變與萎凋徵兆`;
+        statusBadge.textContent = '🚨 高度疑似維管束青枯病／失水萎凋逆境';
+        titleEl.textContent = `${cropName}出現維管束阻塞與葉片失水萎凋徵兆`;
+        metricsEl.textContent = `形態與光譜分析：偵測到葉片失水皺縮紋理（皺縮度 ${curlShare.toFixed(1)}%）與局部暗褐斑（${brownShare.toFixed(1)}%），紅框處為異常重點區。`;
         document.getElementById('diagAdviceText').textContent =
-          `影像偵測褐變比例偏高（${brownShare.toFixed(1)}%），結合當前田間高溫高濕環境，需高度警戒青枯病菌侵染或嚴重熱灼傷。建議立即提升 B 劑（黑水虻幾丁寡糖）比例進行根圈灌注與全株防護，誘導植物防禦酵素活化。`;
+          `雖然葉片仍保留部分綠色（${greenShare.toFixed(1)}%），但葉片呈現失水縱向皺縮下垂${notRecover ? '且傍晚無法恢復挺立' : ''}，高度符合「青枯病（綠色萎凋）」維管束堵塞特徵${hasWiltHistory ? '（疊加本區青枯病史高風險）' : ''}。建議立即隔離重病株，並以 A25:B75 高濃度黑水虻幾丁寡糖配方進行全區根圈灌注，誘導植物防禦酵素活化並抑制病原菌擴散。`;
         diagRecommendation = { ratio: '25:75', dilution: '300' };
         document.getElementById('diagFormulaText').textContent = 'A25 : B75（稀釋 300 倍根圈灌注＋葉噴）';
-      } else if (yellowShare >= 24) {
+      } else if (mildewShare >= 18 && symptomPos === 'whole_leaf') {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800';
+        statusBadge.textContent = '🍄 疑似高濕真菌性病害（白粉／葉黴徵兆）';
+        titleEl.textContent = `${cropName}葉面偵測到灰白黴層與濕度逆境`;
+        metricsEl.textContent = `光譜分析：葉面低飽和灰白覆蓋物佔 ${mildewShare.toFixed(1)}%，伴隨高濕環境風險。`;
+        document.getElementById('diagAdviceText').textContent =
+          `高濕環境下葉片表面易滋生真菌性菌絲。建議加強田間通風並噴施 A25:B75 配方，利用黑水虻幾丁寡糖與幾丁質酶分解真菌細胞壁並誘導系統性抗性。`;
+        diagRecommendation = { ratio: '25:75', dilution: '500' };
+        document.getElementById('diagFormulaText').textContent = 'A25 : B75（稀釋 500 倍全株葉面噴施）';
+      } else if (yellowShare >= 22) {
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
         statusBadge.textContent = '⚠️ 葉綠素流失／根系營養吸收受阻';
         titleEl.textContent = `${cropName}出現明顯黃化與光合效率衰退`;
+        metricsEl.textContent = `光譜分析：黃化像素佔比達 ${yellowShare.toFixed(1)}%（黃框標註區域），健康綠度 ${greenShare.toFixed(1)}%。`;
         document.getElementById('diagAdviceText').textContent =
-          `影像偵測黃化像素佔比達 ${yellowShare.toFixed(1)}%，顯示逆境下根系養分輸送受阻或葉綠素加速降解。建議提高 A 劑（農廢發酵游離胺基酸）比例，快速補充小分子胜肽與氮源，恢復葉片轉綠與光合能力。`;
+          `逆境下根系養分輸送受阻或葉綠素加速降解。建議提高 A 劑（農廢發酵游離胺基酸）比例至 75%，快速補充小分子胜肽與有機氮源，恢復葉片轉綠與光合產能。`;
         diagRecommendation = { ratio: '75:25', dilution: '500' };
         document.getElementById('diagFormulaText').textContent = 'A75 : B25（稀釋 500 倍葉面快速補給）';
-      } else {
+      } else if (symptomPos === 'top_curl') {
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800';
-        statusBadge.textContent = '🌤️ 葉片主體具綠度・建議預防性熱緊迫調適';
-        titleEl.textContent = `${cropName}高溫熱緊迫與著果不穩調適`;
+        statusBadge.textContent = '🌀 頂端新葉捲曲（熱緊迫蒸散失衡／缺鈣前兆）';
+        titleEl.textContent = `${cropName}頂芽高溫熱休克與生理捲葉調適`;
+        metricsEl.textContent = `形態與部位分析：頂端新葉出現捲曲生理反應，葉片主體綠度 ${greenShare.toFixed(1)}%。`;
         document.getElementById('diagAdviceText').textContent =
-          `葉片主體仍具良好葉綠素綠度（${greenShare.toFixed(1)}%），尚未出現嚴重病斑，但結合近期高溫預警，建議採用 A50:B50 雙效平衡配方進行前置預防噴施，緩解熱休克並兼顧幾丁寡糖防禦。`;
+          `連日高溫強光導致頂芽蒸散過快與鈣離子移動受阻。建議採用 A50:B50 雙效平衡配方於傍晚涼爽時段噴施，緩解熱緊迫並強化細胞壁穩定度。`;
+        diagRecommendation = { ratio: '50:50', dilution: '500' };
+        document.getElementById('diagFormulaText').textContent = 'A50 : B50（稀釋 500 倍傍晚葉面噴施）';
+      } else {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        statusBadge.textContent = '🌤️ 葉片生理狀態穩定・建議預防性抗逆養護';
+        titleEl.textContent = `${cropName}高溫熱緊迫與著果不穩調適`;
+        metricsEl.textContent = `光譜分析：健康綠度 ${greenShare.toFixed(1)}%・黃化 ${yellowShare.toFixed(1)}%・褐變 ${brownShare.toFixed(1)}%。`;
+        document.getElementById('diagAdviceText').textContent =
+          `葉片主體仍具良好葉綠素綠度，尚未出現嚴重維管束阻塞或病斑。結合近期高溫預警，建議採用 A50:B50 雙效平衡配方進行前置預防噴施，緩解熱休克並兼顧幾丁寡糖防禦。`;
         diagRecommendation = { ratio: '50:50', dilution: '500' };
         document.getElementById('diagFormulaText').textContent = 'A50 : B50（稀釋 500 倍葉面＋根圈噴施）';
       }
@@ -772,7 +879,8 @@ html_content = """<!DOCTYPE html>
 
     // 載入典型田間體驗範本
     function loadSampleCase(type) {
-      document.getElementById('previewImg').classList.add('hidden');
+      lastUploadedImage = null;
+      document.getElementById('overlayCanvas').classList.add('hidden');
       const graphic = document.getElementById('sampleGraphic');
       graphic.classList.remove('hidden');
 
@@ -791,7 +899,7 @@ html_content = """<!DOCTYPE html>
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
         statusBadge.textContent = '🚨 高風險病害預警（青枯病菌侵染徵兆）';
         titleEl.textContent = `${cropName}下位葉單側萎凋伴隨維管束褐變風險`;
-        metricsEl.textContent = '範本光譜指標：褐變指數 26.4%・葉片膨壓下降・結合高溫高濕環境判定';
+        metricsEl.textContent = '綜合指標：下位葉單側失水皺縮・傍晚無法恢復・結合高溫高濕環境判定';
         adviceEl.textContent = '下位葉出現單側失水萎凋為青枯病菌侵入維管束之典型前兆。建議立即隔離病株並以 A25:B75 高濃度幾丁寡糖配方進行全區根圈灌注，誘導幾丁質酶活性並抑制病原菌擴散。';
         diagRecommendation = { ratio: '25:75', dilution: '300' };
         formulaEl.textContent = 'A25 : B75（稀釋 300 倍根圈灌注＋葉噴）';
@@ -800,7 +908,7 @@ html_content = """<!DOCTYPE html>
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
         statusBadge.textContent = '⚠️ 營養吸收障礙（豪雨淹水後老葉黃化）';
         titleEl.textContent = `${cropName}老葉均勻淡黃、根系吸肥力衰退`;
-        metricsEl.textContent = '範本光譜指標：黃化指數 34.8%・葉綠素濃度下降・伴隨強降雨後根圈缺氧';
+        metricsEl.textContent = '綜合指標：老葉黃化指數偏高・葉綠素濃度下降・伴隨強降雨後根圈缺氧';
         adviceEl.textContent = '豪雨過後土壤含水過高導致根毛受損、氮素與微量元素吸收受阻。建議採用 A75:B25 高胺基酸促生配方稀釋 500 倍葉面噴施，繞過受損根系直接補充小分子胜肽與游離胺基酸。';
         diagRecommendation = { ratio: '75:25', dilution: '500' };
         formulaEl.textContent = 'A75 : B25（稀釋 500 倍葉面營養急救）';
@@ -809,7 +917,7 @@ html_content = """<!DOCTYPE html>
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800';
         statusBadge.textContent = '🔥 熱緊迫與生理調適（高溫落花預防）';
         titleEl.textContent = `${cropName}高溫熱緊迫與著果不穩調適`;
-        metricsEl.textContent = '範本光譜指標：健康綠度 78.2%・葉緣微捲・結合 35°C 以上熱浪預警';
+        metricsEl.textContent = '綜合指標：葉片主體綠度正常・頂端微捲・結合 35°C 以上熱浪預警';
         adviceEl.textContent = '連日高溫導致蒸散過快與花粉授粉受阻。建議採用 A50:B50 雙效平衡配方（稀釋 500 倍於傍晚涼爽時段噴施），以胺基酸緩解熱休克並兼顧幾丁寡糖防禦。';
         diagRecommendation = { ratio: '50:50', dilution: '500' };
         formulaEl.textContent = 'A50 : B50（稀釋 500 倍葉面＋根圈噴施）';
@@ -834,4 +942,4 @@ html_content = """<!DOCTYPE html>
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(html_content)
 
-print("Generated index.html successfully.")
+print("Updated index.html successfully.")
