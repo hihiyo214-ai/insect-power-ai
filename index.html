@@ -313,7 +313,7 @@ html_content = """<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 分頁三：AI 葉片影像診斷（雙層架構＋ROI取景框＋多維生理指標） ==================== -->
+    <!-- ==================== 分頁三：AI 葉片影像診斷（雙層架構＋ROI取景框＋獨立作物選擇器） ==================== -->
     <section id="panel-tab3" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- 左側：上傳照片、補充特徵與體驗範本 -->
@@ -325,7 +325,6 @@ html_content = """<!DOCTYPE html>
 
           <!-- 上傳區（含對準取景框提示） -->
           <label for="leafUpload" class="relative block border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/40 hover:bg-emerald-50 rounded-2xl p-5 text-center cursor-pointer transition overflow-hidden">
-            <!-- 四角取景輔助線 -->
             <span class="absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t-2 border-l-2 border-emerald-600/60"></span>
             <span class="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t-2 border-r-2 border-emerald-600/60"></span>
             <span class="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b-2 border-l-2 border-emerald-600/60"></span>
@@ -412,9 +411,27 @@ html_content = """<!DOCTYPE html>
                   <span id="diagStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                     ✅ 系統就緒・可上傳實拍或點選範本
                   </span>
-                  <span id="diagCropTag" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                    目標作物：大果番茄
-                  </span>
+
+                  <!-- 獨立可切換目標作物下拉選單（含通用茄科作物退路） -->
+                  <label class="inline-flex items-center gap-1 bg-gray-100 hover:bg-gray-200/80 border border-gray-200 rounded-full px-2.5 py-0.5 text-xs font-medium text-gray-800 transition">
+                    <span class="text-gray-500">作物：</span>
+                    <select id="diagCropSelect" onchange="onDiagCropChange()" class="bg-transparent font-bold text-emerald-900 outline-none cursor-pointer">
+                      <option value="茄科作物">茄科作物（通用判讀）</option>
+                      <option value="大果番茄" selected>大果番茄</option>
+                      <option value="小果番茄">小果番茄</option>
+                      <option value="長茄/麻糬茄">長茄/麻糬茄</option>
+                      <option value="甜椒/彩椒">甜椒/彩椒</option>
+                      <option value="朝天椒/青辣椒">朝天椒/青辣椒</option>
+                      <option value="馬鈴薯">馬鈴薯</option>
+                      <option value="枸杞">枸杞</option>
+                      <option value="樹番茄">樹番茄</option>
+                      <option value="龍葵/黑甜菜">龍葵/黑甜菜</option>
+                      <option value="燈籠果/黃金莓">燈籠果/黃金莓</option>
+                      <option value="人參果/香瓜茄">人參果/香瓜茄</option>
+                      <option value="觀賞辣椒/茄科種苗">觀賞辣椒/茄科種苗</option>
+                    </select>
+                  </label>
+
                   <span id="diagConfidenceBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
                     AI 判讀信心度：--%
                   </span>
@@ -503,6 +520,8 @@ html_content = """<!DOCTYPE html>
     let currentRecommendation = { ratio: '25:75', dilution: '500' };
     let diagRecommendation = { ratio: '50:50', dilution: '800' };
     let lastUploadedImage = null;
+    let currentSampleType = null;
+    let userManuallySelectedDiagCrop = false;
 
     // 分頁切換
     function switchTab(tabIndex) {
@@ -519,18 +538,41 @@ html_content = """<!DOCTYPE html>
       }
     }
 
-    // 茄科複選下拉控制
+    // 茄科複選下拉控制（單向溫和同步分頁三，不覆蓋使用者在分頁三的手動選擇）
     function toggleCropDropdown() {
       document.getElementById('cropDropdown').classList.toggle('hidden');
     }
 
     function updateCropSelection() {
       const checked = Array.from(document.querySelectorAll('.crop-cb:checked')).map(cb => cb.value);
-      const label = checked.length > 0 ? checked.join('、') : '未選擇（預設大果番茄）';
+      const label = checked.length > 0 ? checked.join('、') : '未選擇（預設茄科作物）';
       document.getElementById('selectedCropsText').textContent = label;
-      document.getElementById('diagCropTag').textContent = `目標作物：${checked[0] || '大果番茄'}`;
+
+      if (!userManuallySelectedDiagCrop) {
+        const diagSelect = document.getElementById('diagCropSelect');
+        if (checked.length === 1) {
+          diagSelect.value = checked[0];
+        } else if (checked.length > 1) {
+          diagSelect.value = checked.includes('大果番茄') ? '大果番茄' : '茄科作物';
+        } else {
+          diagSelect.value = '茄科作物';
+        }
+        refreshCurrentDiagnosis();
+      }
       runRiskAssessment();
-      if (lastUploadedImage) analyzeLeafImage(lastUploadedImage);
+    }
+
+    function onDiagCropChange() {
+      userManuallySelectedDiagCrop = true;
+      refreshCurrentDiagnosis();
+    }
+
+    function refreshCurrentDiagnosis() {
+      if (lastUploadedImage) {
+        analyzeLeafImage(lastUploadedImage);
+      } else if (currentSampleType) {
+        loadSampleCase(currentSampleType);
+      }
     }
 
     document.addEventListener('click', function(e) {
@@ -666,7 +708,6 @@ html_content = """<!DOCTYPE html>
       const recoverBox = document.getElementById('eveningRecoverBox');
       const cb = document.getElementById('notRecoverEvening');
 
-      // 僅在選擇萎凋或莖基褐變時滑出「傍晚是否恢復」追問，避免選項衝突
       if (symptomPos === 'lower_wilting' || symptomPos === 'stem_base') {
         recoverBox.classList.remove('hidden');
       } else {
@@ -703,6 +744,7 @@ html_content = """<!DOCTYPE html>
         const img = new Image();
         img.onload = function() {
           lastUploadedImage = img;
+          currentSampleType = null;
           document.getElementById('sampleGraphic').classList.add('hidden');
           document.getElementById('overlayCanvas').classList.remove('hidden');
           analyzeLeafImage(img);
@@ -749,7 +791,7 @@ html_content = """<!DOCTYPE html>
       overlay.height = 240;
       oCtx.drawImage(img, 0, 0, 240, 240);
 
-      // 繪製中央感興趣區域 (ROI) 輔助框線，降低四周背景與手部/地面干擾
+      // 繪製中央感興趣區域 (ROI) 輔助框線
       const roiStart = Math.floor(size * 0.12);
       const roiEnd = Math.floor(size * 0.88);
       const scaleF = 240 / size;
@@ -784,7 +826,6 @@ html_content = """<!DOCTYPE html>
           const { h, s, v } = rgbToHsv(r, g, b);
           lumMatrix[idx] = 0.299 * r + 0.587 * g + 0.114 * b;
 
-          // 僅針對 ROI 取景框內進行植物光譜統計，過濾周邊水泥地/手部雜訊
           if (x >= roiStart && x < roiEnd && y >= roiStart && y < roiEnd) {
             roiTotalPixels++;
             const exG = 2 * g - r - b;
@@ -823,7 +864,6 @@ html_content = """<!DOCTYPE html>
         }
       }
 
-      // 計算植物區域內的形態皺縮與邊緣破碎梯度（獨立於勾選選項）
       let edgeSum = 0;
       let maskedCount = 0;
       let highCurlPixels = 0;
@@ -857,7 +897,6 @@ html_content = """<!DOCTYPE html>
       const titleEl = document.getElementById('diagTitle');
       const metricsEl = document.getElementById('diagMetrics');
 
-      // 防呆攔截
       if (plantRatio < 14 || centerPlantRatio < 15 || avgEdgeGradient < 6.8) {
         warnCard.classList.remove('hidden');
         presCard.classList.add('hidden');
@@ -877,7 +916,7 @@ html_content = """<!DOCTYPE html>
       const symptomPos = document.querySelector('input[name="symptomPos"]:checked').value;
       const notRecover = document.getElementById('notRecoverEvening').checked;
       const hasWiltHistory = document.getElementById('wiltHistory').checked;
-      const cropName = document.getElementById('diagCropTag').textContent.replace('目標作物：', '');
+      const cropName = document.getElementById('diagCropSelect').value;
 
       const yellowShare = (yellowChlorosisPixels / plantTonePixels) * 100;
       const brownShare = (brownNecrosisPixels / plantTonePixels) * 100;
@@ -886,7 +925,6 @@ html_content = """<!DOCTYPE html>
       const stemDarkShare = (stemAxisDarkPixels / plantTonePixels) * 100;
       const mildewShare = (powderyMildewPixels / roiTotalPixels) * 100;
 
-      // 第一層：影像形態獨立異常偵測（即使選項為「無」，高皺縮或莖基褐變仍強制觸發）
       const severeMorphologicalWilting =
         (avgEdgeGradient >= 50 && curlShare >= 22) ||
         (stemDarkShare >= 2.2 && curlShare >= 16);
@@ -900,7 +938,6 @@ html_content = """<!DOCTYPE html>
         (notRecover && (symptomPos === 'lower_wilting' || symptomPos === 'stem_base') && curlShare >= 14) ||
         ((symptomPos === 'lower_wilting' || symptomPos === 'stem_base') && stemDarkShare >= 1.8);
 
-      // 繪製熱區框線（只要影像偵測到明顯異常即標註，不受「無」遮蔽）
       const gridN = 6;
       const cellW = (roiEnd - roiStart) / gridN;
       for (let gy = 0; gy < gridN; gy++) {
@@ -937,12 +974,10 @@ html_content = """<!DOCTYPE html>
       warnCard.classList.add('hidden');
       presCard.classList.remove('hidden');
 
-      // 量化三維生理指標數值
       const chloroMetric = Math.min(99, Math.max(12, Math.round(greenShare)));
       const curlMetric = Math.min(98, Math.max(8, Math.round(curlShare * 2.2)));
       const necrosisMetric = Math.min(96, Math.max(4, Math.round(brownShare * 2.8 + stemDarkShare * 4)));
 
-      // 第二層：結合影像特徵與田間勾選做精準病因分流
       if (confirmedVascularWilt) {
         const conf = Math.min(96, Math.round(82 + (notRecover ? 8 : 0) + (hasWiltHistory ? 4 : 0)));
         setBioIndicators(chloroMetric, curlMetric, necrosisMetric, conf);
@@ -1001,6 +1036,7 @@ html_content = """<!DOCTYPE html>
     // 載入典型田間體驗範本
     function loadSampleCase(type) {
       lastUploadedImage = null;
+      currentSampleType = type;
       document.getElementById('overlayCanvas').classList.add('hidden');
       const graphic = document.getElementById('sampleGraphic');
       graphic.classList.remove('hidden');
@@ -1013,7 +1049,7 @@ html_content = """<!DOCTYPE html>
       const metricsEl = document.getElementById('diagMetrics');
       const adviceEl = document.getElementById('diagAdviceText');
       const formulaEl = document.getElementById('diagFormulaText');
-      const cropName = document.getElementById('diagCropTag').textContent.replace('目標作物：', '');
+      const cropName = document.getElementById('diagCropSelect').value;
 
       if (type === 'wilt') {
         setBioIndicators(88, 84, 72, 94);
@@ -1063,7 +1099,7 @@ html_content = """<!DOCTYPE html>
 </html>
 """
 
-with open("index_v4.html", "w", encoding="utf-8") as f:
+with open("index_v5.html", "w", encoding="utf-8") as f:
     f.write(html_content)
 
-print("Generated index_v4.html successfully.")
+print("Generated index_v5.html successfully.")
