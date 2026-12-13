@@ -1,652 +1,405 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+html_content = """<!DOCTYPE html>
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>蟲力蛹現｜AI 智慧農務決策與茄科逆境中控台</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Google Fonts: Noto Sans TC & Inter -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
-          },
-          colors: {
-            agri: {
-              dark: '#0f2e22',
-              primary: '#166534',
-              emerald: '#10b981',
-              mint: '#ecfdf5',
-              amber: '#d97706',
-              gold: '#f59e0b',
-              cream: '#f8faf9'
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     body {
+      font-family: 'Noto Sans TC', sans-serif;
       background-color: #f3f6f4;
-      color: #1e293b;
+      color: #1f2937;
     }
-    input[type="range"].ratio-bar {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #166534 0%, #d97706 100%);
-      outline: none;
+    .tab-active {
+      background-color: #f59e0b;
+      color: #111827;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
     }
-    input[type="range"].ratio-bar::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 4px solid #0f2e22;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease;
+    .tab-inactive {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #e5e7eb;
     }
-    input[type="range"].ratio-bar::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
-    }
-    .tab-panel {
-      animation: fadeIn 0.22s ease-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    .tab-inactive:hover {
+      background-color: rgba(255, 255, 255, 0.22);
     }
   </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- 頂部品牌列與三大分頁導覽 -->
-  <header class="bg-agri-dark text-white shadow-lg border-b-4 border-agri-gold sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-3">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+  <!-- 頂部主視覺與導覽列 -->
+  <header class="bg-gradient-to-r from-[#0f3d2e] via-[#14533e] to-[#0d3326] text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-agri-gold text-agri-dark tracking-wide">
-              第116屆氣候變遷創意競賽・智慧農業三段式 AI 系統
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="bg-amber-400 text-gray-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
+              116年度氣候變遷創意實作競賽・智慧農業三段式 AI 系統
             </span>
-            <span class="text-xs text-emerald-200 font-semibold">
+            <span class="text-emerald-200 text-xs font-medium">
               團隊：蛹續蟲生 (Sustainable Insect Resilience)
             </span>
           </div>
-          <h1 class="text-xl sm:text-2xl font-black tracking-tight mt-1">
-            蟲力蛹現｜AI 智慧農務決策與茄科逆境中控台
+          <h1 class="text-2xl md:text-3xl font-black tracking-tight">
+            蟲力蛹現｜<span class="text-amber-300">AI 智慧農務決策與茄科逆境中控台</span>
           </h1>
         </div>
-        <div class="text-xs text-emerald-100/90 hidden lg:block text-right">
-          <div>黑水虻蛹殼幾丁寡糖 (B劑) × 農廢胺基酸促生液 (A劑)</div>
-          <div class="text-agri-gold font-bold mt-0.5">自然為本解決方案 (NbS) 精準調適平台</div>
+        <div class="text-left md:text-right text-xs text-emerald-100 bg-white/10 px-3.5 py-2 rounded-xl border border-white/15">
+          <div class="font-bold text-amber-300">黑水虻蛹殼幾丁寡糖 (B劑) × 農廢胺基酸促生液 (A劑)</div>
+          <div>自然為本解決方案 (NbS) 精準調適平台</div>
         </div>
       </div>
 
-      <!-- 三大分頁籤導覽列 -->
-      <nav class="grid grid-cols-3 gap-2 mt-4" aria-label="功能分頁">
-        <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-agri-gold text-agri-dark shadow-md transition">
-          <span class="w-5 h-5 rounded-full bg-agri-dark text-agri-gold text-xs flex items-center justify-center shrink-0">1</span>
-          <span class="truncate">茄科栽培曆數位分身</span>
+      <!-- 三大分頁切換按鈕 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button id="btn-tab1" onclick="switchTab(1)" class="tab-active py-3 px-4 rounded-xl text-sm md:text-base transition flex items-center justify-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-gray-900 text-amber-400 text-xs flex items-center justify-center font-bold">1</span>
+          <span>茄科栽培管理與氣象預警</span>
         </button>
-        <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-white/10 text-emerald-100 hover:bg-white/20 transition">
-          <span class="w-5 h-5 rounded-full bg-white/20 text-white text-xs flex items-center justify-center shrink-0">2</span>
-          <span class="truncate">NSGA-II 配比與配製計算</span>
+        <button id="btn-tab2" onclick="switchTab(2)" class="tab-inactive py-3 px-4 rounded-xl text-sm md:text-base transition flex items-center justify-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-white/20 text-white text-xs flex items-center justify-center font-bold">2</span>
+          <span>NSGA-II 配比與田間桶數計算</span>
         </button>
-        <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-white/10 text-emerald-100 hover:bg-white/20 transition">
-          <span class="w-5 h-5 rounded-full bg-white/20 text-white text-xs flex items-center justify-center shrink-0">3</span>
-          <span class="truncate">AI 葉片影像診斷</span>
+        <button id="btn-tab3" onclick="switchTab(3)" class="tab-inactive py-3 px-4 rounded-xl text-sm md:text-base transition flex items-center justify-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-white/20 text-white text-xs flex items-center justify-center font-bold">3</span>
+          <span>AI 葉片影像診斷</span>
         </button>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
-    <!-- ===================================================================== -->
-    <!-- 分頁 1：茄科作物栽培曆數位分身 (微氣候預警與病害推演)                   -->
-    <!-- ===================================================================== -->
-    <section id="panel-1" class="tab-panel space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5">
-        <!-- 標題列與原理說明小按鈕 -->
-        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-lg sm:text-xl font-black text-agri-dark">茄科作物栽培曆數位分身｜微氣候預警引擎</h2>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">
-                <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
-                資料來源：模擬串接中央氣象署 (CWA) 農業氣象站預報 API
-              </span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1">選擇田間種植的茄科作物、生長期、病史與所在產區，系統自動評估青枯病與熱緊迫風險</p>
+    <!-- ==================== 分頁一：茄科栽培管理與氣象預警 ==================== -->
+    <section id="panel-tab1" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：田間參數設定 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b pb-3">
+            <h2 class="font-bold text-lg text-emerald-900">🌱 田間作物與環境設定</h2>
+            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-medium">支援 12 種茄科評估</span>
           </div>
-          <button onclick="openInfoModal('twin')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition shrink-0">
-            <span>ℹ️ 原理說明</span>
-          </button>
+
+          <!-- 12 種茄科複選下拉清單 -->
+          <div class="relative">
+            <label class="block text-sm font-bold text-gray-700 mb-1">1. 選擇栽種茄科作物（可複選）</label>
+            <button type="button" onclick="toggleCropDropdown()" class="w-full text-left bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm flex items-center justify-between hover:border-emerald-500">
+              <span id="selectedCropsText" class="truncate font-medium text-gray-800">大果番茄</span>
+              <span class="text-gray-400 text-xs">▼ 點擊展開</span>
+            </button>
+            <div id="cropDropdown" class="hidden absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-xl p-3 max-h-60 overflow-y-auto grid grid-cols-2 gap-2 text-sm">
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="大果番茄" checked onchange="updateCropSelection()"> 大果番茄</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="小果番茄" onchange="updateCropSelection()"> 小果番茄</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="長茄/麻糬茄" onchange="updateCropSelection()"> 長茄/麻糬茄</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="甜椒/彩椒" onchange="updateCropSelection()"> 甜椒/彩椒</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="朝天椒/青辣椒" onchange="updateCropSelection()"> 朝天椒/青辣椒</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="馬鈴薯" onchange="updateCropSelection()"> 馬鈴薯</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="枸杞" onchange="updateCropSelection()"> 枸杞</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="樹番茄" onchange="updateCropSelection()"> 樹番茄</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="龍葵/黑甜菜" onchange="updateCropSelection()"> 龍葵/黑甜菜</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="燈籠果/黃金莓" onchange="updateCropSelection()"> 燈籠果/黃金莓</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="人參果/香瓜茄" onchange="updateCropSelection()"> 人參果/香瓜茄</label>
+              <label class="flex items-center gap-2 p-1.5 hover:bg-emerald-50 rounded cursor-pointer"><input type="checkbox" class="crop-cb accent-emerald-700" value="觀賞辣椒/茄科種苗" onchange="updateCropSelection()"> 觀賞辣椒/種苗</label>
+            </div>
+          </div>
+
+          <!-- 關鍵生育階段 -->
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">2. 目前作物生育階段</label>
+            <select id="growthStage" onchange="runRiskAssessment()" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:border-emerald-600 outline-none">
+              <option value="seedling">幼苗定植成活期（定植後 7-14 天 / 5-6 葉）</option>
+              <option value="flowering" selected>花芽分化與開花期（定植後 25-35 天 / 第一花序）</option>
+              <option value="fruiting">果實膨大與採收期（積溫持續累積）</option>
+            </select>
+          </div>
+
+          <!-- 產區與氣象設定 -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-sm font-bold text-gray-700">3. 產區氣象參數</label>
+              <a href="https://www.cwa.gov.tw/V8/C/W/County/index.html" target="_blank" class="text-xs text-emerald-700 hover:underline font-medium">
+                ↗ 查詢中央氣象署即時預報
+              </a>
+            </div>
+            <select id="regionSelect" onchange="applyRegionPreset()" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2 text-sm mb-2.5">
+              <option value="pingtung">屏東高樹/內埔（高溫高濕・熱浪豪雨高風險）</option>
+              <option value="chiayi">嘉義太保/民雄（設施溫室・日夜溫差與熱累積）</option>
+              <option value="changhua">彰化溪湖/永靖（露天連作・午後雷陣雨高風險）</option>
+              <option value="nantou">南投埔里/信義（中海拔・溫和氣候基準區）</option>
+              <option value="custom">自行輸入現場溫度與濕度</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5">
+                <span class="text-xs text-orange-800 block">未來3日最高溫 (°C)</span>
+                <input type="number" id="tempInput" value="35.5" step="0.5" oninput="setCustomRegion(); runRiskAssessment()" class="w-full bg-transparent font-black text-lg text-orange-900 outline-none mt-0.5" />
+              </div>
+              <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                <span class="text-xs text-sky-800 block">相對濕度 / 降雨機率 (%)</span>
+                <input type="number" id="humidInput" value="84" step="1" oninput="setCustomRegion(); runRiskAssessment()" class="w-full bg-transparent font-black text-lg text-sky-900 outline-none mt-0.5" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 田區歷史病害風險（白話農民語彙） -->
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" id="wiltHistory" checked onchange="runRiskAssessment()" class="mt-1 accent-amber-600 w-4 h-4" />
+              <div>
+                <span class="text-sm font-bold text-gray-800 block">此田區過去「曾發生過青枯病」或連作多年</span>
+                <span class="text-xs text-gray-600">勾選後系統將提高 B 劑（幾丁寡糖防禦模組）權重，提前啟動根圈防護</span>
+              </div>
+            </label>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
-          <!-- 左側控制區 (7/12) -->
-          <div class="lg:col-span-7 space-y-5">
-            <!-- 1. 全茄科複選下拉選單 + 作物簡介按鈕標籤 -->
-            <div class="bg-agri-cream p-4 rounded-2xl border border-slate-200/80 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label for="solanaceae-select" class="text-xs font-extrabold text-agri-dark">① 選擇田區種植的茄科作物（可重複點選加入多種作物）：</label>
-                <span id="crop-sensitivity-note" class="text-[11px] font-bold text-agri-primary bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
-                  以最高敏感度作物基準預警
+        <!-- 右側：逆境預警與數位分身建議 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <h2 class="font-bold text-lg text-emerald-900">📊 逆境前 3–5 天 AI 精準預警評估</h2>
+              <span id="riskBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">
+                ⚠️ 高風險雙重逆境預警（高溫＋青枯病誘發）
+              </span>
+            </div>
+
+            <!-- 風險指數儀表 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                  <span>高溫熱緊迫與落花風險</span>
+                  <span id="heatScoreText" class="text-orange-600">86 / 100</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                  <div id="heatBar" class="bg-orange-500 h-2.5 rounded-full transition-all" style="width: 86%"></div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+                <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                  <span>土壤高溫高濕青枯病暴發風險</span>
+                  <span id="wiltScoreText" class="text-red-600">92 / 100</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                  <div id="wiltBar" class="bg-red-600 h-2.5 rounded-full transition-all" style="width: 92%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 農學處方建議卡 -->
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+              <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider">NSGA-II 多目標最佳化調適處方</div>
+              <h3 id="prescriptionTitle" class="text-lg font-black text-emerald-950">
+                建議比例 A25 : B75（強化抗病防禦＋開花保護）
+              </h3>
+              <p id="prescriptionDesc" class="text-sm text-gray-700 leading-relaxed">
+                未來 3 日高溫達 35.5°C 且濕度偏高，極易誘發土壤青枯病菌繁殖並造成花粉活力下降。建議於逆境來臨前 3 天，以稀釋 500 倍進行葉面噴施與根圈灌注，提前誘導幾丁質酶防禦機制並穩定著果。
+              </p>
+              <div class="pt-2 flex flex-wrap gap-2 text-xs">
+                <span class="bg-white border border-emerald-200 text-emerald-900 px-2.5 py-1 rounded-lg font-medium">
+                  🧪 A劑（農廢胺基酸）：<strong id="ratioAText">25%</strong>
+                </span>
+                <span class="bg-white border border-emerald-200 text-emerald-900 px-2.5 py-1 rounded-lg font-medium">
+                  🛡️ B劑（黑水虻幾丁寡糖）：<strong id="ratioBText">75%</strong>
+                </span>
+                <span class="bg-white border border-emerald-200 text-emerald-900 px-2.5 py-1 rounded-lg font-medium">
+                  💧 建議稀釋倍數：<strong id="dilutionText">500 倍</strong>
                 </span>
               </div>
-
-              <div class="flex gap-2">
-                <select id="solanaceae-select" onchange="addCropFromDropdown(this.value)" class="flex-grow bg-white border-2 border-slate-300 focus:border-agri-primary rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-agri-dark outline-none">
-                  <option value="">＋ 點此從完整茄科清單新增作物...</option>
-                  <option value="tomato_large">🍅 大果番茄（牛番茄／黑柿番茄）</option>
-                  <option value="tomato_cherry">🍒 小果番茄（聖女／玉女／橙蜜香）</option>
-                  <option value="sweet_pepper">🫑 甜椒（彩椒）</option>
-                  <option value="green_pepper">🫑 青椒</option>
-                  <option value="chili_pepper">🌶️ 辣椒（朝天椒／剝皮椒）</option>
-                  <option value="eggplant">🍆 長茄／圓茄</option>
-                  <option value="potato">🥔 馬鈴薯</option>
-                  <option value="goji">🌿 枸杞（葉用／果用）</option>
-                  <option value="tamarillo">🥭 樹番茄</option>
-                  <option value="cape_gooseberry">🏮 燈籠果（黃金莓）</option>
-                  <option value="pepino">🍈 人參果（香瓜茄）</option>
-                  <option value="physalis">🌱 酸漿</option>
-                </select>
-              </div>
-
-              <!-- 已選作物標籤列表（附帶 ℹ️ 簡介與病蟲害按鈕） -->
-              <div id="selected-crops-chips" class="flex flex-wrap gap-2 pt-1"></div>
-              <p class="text-[11px] text-slate-500">提示：點擊作物名稱旁的 <span class="font-bold text-agri-primary">ℹ️</span> 可查看該作物特性簡介與其他須注意病蟲害。</p>
             </div>
+          </div>
 
-            <!-- 2. 生長期與田區青枯病病史 -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="bg-agri-cream p-4 rounded-2xl border border-slate-200/80">
-                <label class="block text-xs font-extrabold text-agri-dark mb-2.5">② 目前主要栽培曆生長期：</label>
-                <div class="grid grid-cols-1 gap-2">
-                  <button onclick="setGrowthStage('seedling')" id="stage-btn-seedling" class="stage-btn py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs text-left transition">
-                    🌱 定植開根期（需強化根系）
-                  </button>
-                  <button onclick="setGrowthStage('flowering')" id="stage-btn-flowering" class="stage-btn py-2 px-3 rounded-xl border-2 border-agri-primary bg-agri-mint text-agri-primary font-extrabold text-xs text-left transition shadow-xs">
-                    🌼 開花著果期（需營養與防禦並重）
-                  </button>
-                  <button onclick="setGrowthStage('harvest')" id="stage-btn-harvest" class="stage-btn py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs text-left transition">
-                    🧺 採收盛期（需防連續採收傷口感染）
-                  </button>
-                </div>
-              </div>
+          <button onclick="applyToCalculator()" class="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3.5 px-5 rounded-xl shadow transition flex items-center justify-center gap-2">
+            <span>一鍵套用此處方至「田間桶數計算機」</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
-              <div class="bg-agri-cream p-4 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
-                <div>
-                  <label class="block text-xs font-extrabold text-agri-dark mb-2.5">③ 這塊田以前是否發生過青枯病？</label>
-                  <div class="grid grid-cols-1 gap-2.5">
-                    <button onclick="setWiltHistory(false)" id="hist-btn-no" class="hist-btn py-2.5 px-3 rounded-xl border-2 border-agri-primary bg-agri-mint text-agri-primary font-extrabold text-xs text-left transition shadow-xs">
-                      ✅ 無發生過（一般健康輪作田區）
-                    </button>
-                    <button onclick="setWiltHistory(true)" id="hist-btn-yes" class="hist-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs text-left transition">
-                      ⚠️ 曾發生過青枯病（提高預防警戒權重）
-                    </button>
-                  </div>
-                </div>
-                <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
-                  若前作曾出現青枯病萎凋紀錄，土壤殘留菌量較高，高溫降雨前需提早啟動 B 劑灌根預防。
-                </p>
-              </div>
-            </div>
+    <!-- ==================== 分頁二：NSGA-II 配比與田間桶數計算 ==================== -->
+    <section id="panel-tab2" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：田間面積與藥桶規格 -->
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
+          <div class="border-b pb-3">
+            <h2 class="font-bold text-lg text-emerald-900">🚜 田間施作面積與噴霧桶規格</h2>
+            <p class="text-xs text-gray-500 mt-0.5">支援台灣慣用面積單位自動換算，免按計算機直接配藥</p>
+          </div>
 
-            <!-- 3. 所在地區微氣候（下拉選單 + 直接顯示數值卡片 + 自訂氣象站連結） -->
-            <div class="bg-agri-cream p-4 rounded-2xl border border-slate-200/80 space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label for="region-select" class="text-xs font-extrabold text-agri-dark">④ 選擇田區所在地區（自動帶入微氣候預報）：</label>
-              </div>
-
-              <select id="region-select" onchange="onRegionChange(this.value)" class="w-full bg-white border-2 border-slate-300 focus:border-agri-primary rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-agri-dark outline-none">
-                <option value="default_tw">🇹🇼 預設／略過（直接以全台氣候基準估算）</option>
-                <option value="pingtung_neipu">📍 屏東縣｜內埔・高樹・里港產區（熱帶高溫多濕）</option>
-                <option value="kaohsiung_meinong">📍 高雄市｜美濃・旗山・路竹產區</option>
-                <option value="tainan_shanhua">📍 台南市｜善化・官田・鹽水產區</option>
-                <option value="chiayi_taibao">📍 嘉義縣｜太保・水上・新港設施產區</option>
-                <option value="yunlin_xiluo">📍 雲林縣｜西螺・二崙・虎尾蔬菜專區</option>
-                <option value="changhua_xihu">📍 彰化縣｜溪湖・永靖・社頭產區</option>
-                <option value="nantou_puli">📍 南投縣｜埔里・信義・仁愛冷涼山區</option>
-                <option value="taichung_xinshe">📍 台中市｜新社・東勢・后里產區</option>
-                <option value="hualien_jian">📍 花蓮縣｜吉安・壽豐・鳳林產區</option>
-                <option value="custom">✎ 自訂地區與氣象數值（手動輸入氣溫／濕度／降雨）</option>
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">1. 輸入田區面積與單位</label>
+            <div class="flex gap-2">
+              <input type="number" id="areaValue" value="1" min="0.1" step="0.1" oninput="calculateTanks()" class="w-1/2 bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-base font-bold text-gray-900" />
+              <select id="areaUnit" onchange="calculateTanks()" class="w-1/2 bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-gray-800">
+                <option value="fen" selected>分地（約 293.4 坪 / 970 m²）</option>
+                <option value="ping">坪（約 3.306 m²）</option>
+                <option value="jia">甲地（約 2,934 坪 / 0.97 公頃）</option>
+                <option value="ha">公頃（10,000 m²）</option>
               </select>
+            </div>
+            <div id="areaConvertedText" class="text-xs text-emerald-700 font-medium mt-1.5">
+              換算標準面積：約 0.097 公頃（約需總稀釋水量 100 公升）
+            </div>
+          </div>
 
-              <!-- 直接顯示數值卡片（非自訂模式時顯示） -->
-              <div id="weather-display-cards" class="grid grid-cols-3 gap-2.5">
-                <div class="bg-white rounded-xl p-3 border border-slate-200 text-center">
-                  <div class="text-[11px] font-bold text-slate-500">日間最高氣溫</div>
-                  <div class="text-xl sm:text-2xl font-black text-agri-dark mt-0.5"><span id="disp-temp">28</span> <span class="text-xs font-bold">°C</span></div>
-                </div>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 text-center">
-                  <div class="text-[11px] font-bold text-slate-500">平均相對濕度</div>
-                  <div class="text-xl sm:text-2xl font-black text-sky-700 mt-0.5"><span id="disp-humid">76</span> <span class="text-xs font-bold">%</span></div>
-                </div>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 text-center">
-                  <div class="text-[11px] font-bold text-slate-500">未來 3 日降雨機率</div>
-                  <div class="text-xl sm:text-2xl font-black text-amber-700 mt-0.5"><span id="disp-rain">35</span> <span class="text-xs font-bold">%</span></div>
+          <div>
+            <label class="block text-sm font-bold text-gray-700 mb-1">2. 現場噴霧設備（每桶容量）</label>
+            <select id="tankCapacity" onchange="calculateTanks()" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-medium">
+              <option value="20" selected>背負式電動噴霧桶（20 公升 / 桶）</option>
+              <option value="25">背負式動力噴霧機（25 公升 / 桶）</option>
+              <option value="200">搬運車／自走式藥桶（200 公升 / 桶）</option>
+              <option value="500">大型田間定置藥槽（500 公升 / 桶）</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">3. A:B 劑複合比例</label>
+              <select id="calcRatio" onchange="calculateTanks()" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-sm font-bold text-emerald-900">
+                <option value="25:75" selected>A25 : B75（病害強化防禦）</option>
+                <option value="50:50">A50 : B50（定植開根／雙效平衡）</option>
+                <option value="75:25">A75 : B25（高溫抗逆／果實膨大）</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">4. 稀釋倍數</label>
+              <select id="calcDilution" onchange="calculateTanks()" class="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-sm font-bold text-emerald-900">
+                <option value="300">300 倍（高風險灌根）</option>
+                <option value="500" selected>500 倍（標準葉面＋根圈）</option>
+                <option value="800">800 倍（日常預防保養）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：配藥結果清單 -->
+        <div class="lg:col-span-6 bg-gradient-to-br from-[#0f3d2e] to-[#165943] text-white rounded-2xl shadow-md p-6 flex flex-col justify-between space-y-5">
+          <div>
+            <span class="text-xs font-bold bg-amber-400 text-gray-900 px-2.5 py-0.5 rounded-full">田間現場配製清單</span>
+            <h3 class="text-xl font-black mt-2">總計需配製 <span id="totalTanksText" class="text-amber-300 text-3xl">5.0</span> 桶</h3>
+            <p id="totalWaterText" class="text-xs text-emerald-200 mt-1">總稀釋用水量：100 公升 ｜ 總原液需求：200 mL</p>
+
+            <div class="mt-5 space-y-3">
+              <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+                <div class="text-xs text-emerald-200 font-bold mb-2">📌 【每一桶水（<span id="perTankLiter">20</span> L）】原液加入量：</div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="bg-black/25 rounded-lg p-3">
+                    <span class="text-xs text-amber-300 block">A 劑（農廢胺基酸）</span>
+                    <span id="perTankA" class="text-2xl font-black">10.0 <small class="text-xs font-normal">mL</small></span>
+                  </div>
+                  <div class="bg-black/25 rounded-lg p-3">
+                    <span class="text-xs text-emerald-300 block">B 劑（黑水虻幾丁寡糖）</span>
+                    <span id="perTankB" class="text-2xl font-black">30.0 <small class="text-xs font-normal">mL</small></span>
+                  </div>
                 </div>
               </div>
 
-              <!-- 自訂氣象輸入框與中央氣象署連結（選自訂時展開） -->
-              <div id="weather-custom-box" class="hidden bg-white rounded-xl p-3.5 border-2 border-amber-300 space-y-3">
-                <div class="grid grid-cols-3 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-extrabold text-slate-600 mb-1">氣溫 (°C)</label>
-                    <input type="number" id="custom-temp" value="31" min="5" max="45" oninput="updateDigitalTwin()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-black text-agri-dark outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-extrabold text-slate-600 mb-1">相對濕度 (%)</label>
-                    <input type="number" id="custom-humid" value="82" min="20" max="100" oninput="updateDigitalTwin()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-black text-sky-700 outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-extrabold text-slate-600 mb-1">3日降雨機率 (%)</label>
-                    <input type="number" id="custom-rain" value="60" min="0" max="100" oninput="updateDigitalTwin()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-black text-amber-700 outline-none" />
-                  </div>
-                </div>
-                <div class="pt-1 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-[11px] text-slate-500">不知道當地數值？可直接開啟官網查詢：</span>
-                  <a href="https://www.cwa.gov.tw/V8/C/W/Town/Town.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs transition shadow-xs">
-                    <span>🔗 點此查詢中央氣象署（CWA）鄉鎮天氣預報</span>
-                  </a>
+              <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+                <div class="text-xs text-emerald-200 font-bold mb-1">📦 本次全區施作【原液總備料量】：</div>
+                <div class="flex justify-between items-center text-sm pt-1">
+                  <span>A 劑總需求：<strong id="totalA" class="text-amber-300 text-base">50 mL</strong></span>
+                  <span>B 劑總需求：<strong id="totalB" class="text-emerald-300 text-base">150 mL</strong></span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 右側數位分身評估看板 (5/12) -->
-          <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
-            <!-- 雙風險儀表卡片 -->
-            <div class="grid grid-cols-2 gap-3">
-              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
-                <div class="text-xs font-bold text-slate-500">青枯病爆發風險值</div>
-                <div class="text-3xl sm:text-4xl font-black mt-1.5" id="dt-wilt-risk">45<span class="text-base font-bold">%</span></div>
-                <div class="w-full bg-slate-200 h-2 rounded-full mt-2.5 overflow-hidden">
-                  <div id="dt-wilt-bar" class="bg-amber-500 h-full transition-all duration-300" style="width: 45%"></div>
+          <div class="text-xs text-emerald-100/90 bg-black/20 p-3 rounded-xl leading-relaxed">
+            💡 <strong>操作提醒：</strong>請先於藥桶注入 1/2 清水，依序倒入 B 劑與 A 劑攪拌均勻後再補滿清水。避開正午 11:00–14:00 強光時段，於傍晚涼爽時噴施效果最佳。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁三：AI 葉片影像診斷（含層級一多維度防呆） ==================== -->
+    <section id="panel-tab3" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左側：上傳照片與體驗範本 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
+          <div class="border-b pb-3">
+            <h2 class="font-bold text-lg text-emerald-900">📷 步驟一：上傳田間葉片照片或選擇範本</h2>
+            <p class="text-xs text-gray-500 mt-0.5">內建 HSV 葉綠素光譜與葉脈邊緣梯度雙重檢核引擎</p>
+          </div>
+
+          <label for="leafUpload" class="block border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/40 hover:bg-emerald-50 rounded-2xl p-6 text-center cursor-pointer transition">
+            <div class="text-3xl mb-2">📸</div>
+            <div class="font-bold text-emerald-900 text-sm">點擊開啟相機拍照 或 從相簿上傳照片</div>
+            <div class="text-xs text-gray-500 mt-1">自動執行非植物過濾（排除色紙／雜物）並分析黃化與褐變比例</div>
+            <input type="file" id="leafUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+          </label>
+
+          <div class="space-y-2 pt-1">
+            <div class="text-xs font-bold text-gray-600">或點選「田間典型病徵體驗範本」快速演示：</div>
+            <button type="button" onclick="loadSampleCase('wilt')" class="w-full text-left p-3 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 flex items-center justify-between transition">
+              <span class="text-xs font-bold text-red-900">🥀 範本 A：下位葉單側萎凋伴隨莖基褐變</span>
+              <span class="text-xs font-bold text-red-700">測試 →</span>
+            </button>
+            <button type="button" onclick="loadSampleCase('nitrogen')" class="w-full text-left p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between transition">
+              <span class="text-xs font-bold text-amber-900">🍂 範本 B：全株老葉均勻淡黃、生長遲緩</span>
+              <span class="text-xs font-bold text-amber-700">測試 →</span>
+            </button>
+            <button type="button" onclick="loadSampleCase('heat')" class="w-full text-left p-3 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 flex items-center justify-between transition">
+              <span class="text-xs font-bold text-orange-900">🔥 範本 C：連日高溫落花嚴重、葉緣微捲</span>
+              <span class="text-xs font-bold text-orange-700">測試 →</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側：診斷結果輸出 -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 flex flex-col justify-between">
+          <div id="diagResultBox" class="space-y-4">
+            <div class="flex flex-col sm:flex-row gap-4 items-start">
+              <!-- 影像預覽與 Canvas 隱藏運算區 -->
+              <div class="w-full sm:w-44 h-44 rounded-xl bg-gray-100 border border-gray-200 overflow-hidden flex-shrink-0 flex items-center justify-center relative">
+                <img id="previewImg" src="" alt="葉片預覽" class="hidden w-full h-full object-cover" />
+                <div id="sampleGraphic" class="text-center p-3">
+                  <div class="text-4xl mb-1">🌿</div>
+                  <div class="text-xs font-bold text-gray-500">等待影像輸入</div>
                 </div>
               </div>
 
-              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
-                <div class="text-xs font-bold text-slate-500">高溫熱緊迫指數</div>
-                <div class="text-3xl sm:text-4xl font-black mt-1.5" id="dt-heat-risk">40<span class="text-base font-bold">%</span></div>
-                <div class="w-full bg-slate-200 h-2 rounded-full mt-2.5 overflow-hidden">
-                  <div id="dt-heat-bar" class="bg-amber-500 h-full transition-all duration-300" style="width: 40%"></div>
+              <div class="flex-1 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="diagStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                    ✅ 系統就緒・可上傳實拍或點選範本
+                  </span>
+                  <span id="diagCropTag" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                    目標作物：大果番茄
+                  </span>
                 </div>
+                <h3 id="diagTitle" class="text-xl font-black text-gray-900">
+                  請上傳田間葉片照片進行光譜與紋理診斷
+                </h3>
+                <p id="diagMetrics" class="text-xs text-gray-500 leading-relaxed">
+                  系統將自動檢測 HSV 葉綠素覆蓋率、葉脈邊緣梯度（排除色紙與純色雜物）、黃化指數及暗褐斑點比例，並結合微氣候給予雙模組處方。
+                </p>
               </div>
             </div>
 
-            <!-- 紅黃綠燈預警決策主卡 -->
-            <div id="dt-alert-card" class="flex-grow rounded-2xl p-5 border-2 border-amber-400 bg-amber-50/70 flex flex-col justify-between transition-all">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span id="dt-light-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-white">
-                    🟡 中度風險・雙效平衡調適期
-                  </span>
-                  <span id="dt-rec-ratio-tag" class="text-xs font-black text-amber-900 bg-white px-2.5 py-1 rounded-lg border border-amber-200">
-                    建議配比 A50 : B50
-                  </span>
+            <!-- 診斷處方詳情區 -->
+            <div id="diagPrescriptionCard" class="hidden bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3">
+              <p id="diagAdviceText" class="text-sm text-gray-700 leading-relaxed"></p>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-gray-200">
+                <div>
+                  <span class="text-xs text-gray-500 block">AI 推薦調配處方</span>
+                  <strong id="diagFormulaText" class="text-base font-black text-emerald-900">A50 : B50（稀釋 500 倍）</strong>
                 </div>
-                <h3 id="dt-alert-title" class="text-base sm:text-lg font-black text-amber-950 mt-3">
-                  溫濕度適中，建議維持營養與基礎防禦雙軌並行
-                </h3>
-                <p id="dt-alert-desc" class="text-xs sm:text-sm text-slate-700 mt-2 leading-relaxed">
-                  目前處於關鍵生長期，建議採用 A50:B50 均衡配方（稀釋 500 倍），兼顧果實膨大所需農廢胺基酸與黑水虻蛹殼幾丁寡糖基礎免疫誘導。
-                </p>
-              </div>
-
-              <div class="mt-5 pt-4 border-t border-black/10">
-                <button onclick="applyTwinPrescription()" class="w-full py-3.5 px-4 rounded-xl bg-agri-dark hover:bg-agri-primary text-white font-black text-sm shadow-md transition flex items-center justify-center gap-2">
-                  <span>一鍵套用 AI 推薦處方至田間配製計算</span>
-                  <span>➔</span>
+                <button id="diagApplyBtn" onclick="applyDiagToCalculator()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition">
+                  一鍵套用此處方至田間配製計算 →
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ===================================================================== -->
-    <!-- 分頁 2：NSGA-II 黃金配比與田間配製計算                                -->
-    <!-- ===================================================================== -->
-    <section id="panel-2" class="tab-panel hidden space-y-6">
-      <!-- 頂部：500 mL 標準防光瓶終端建議售價 Bar -->
-      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="text-xs font-extrabold text-agri-dark bg-agri-mint px-3 py-1.5 rounded-xl border border-emerald-200">
-            📦 500 mL 標準防光瓶建議售價
-          </span>
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="font-bold text-agri-primary">A 劑(促生液):</span>
-            <input type="number" id="retail-price-a" value="200" min="50" max="2000" oninput="updateRatioUI()" class="w-16 bg-slate-50 border border-slate-300 text-agri-dark font-black text-right rounded-lg px-2 py-1 outline-none" />
-            <span class="text-slate-500">元</span>
-          </div>
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="font-bold text-agri-amber">B 劑(抗病液):</span>
-            <input type="number" id="retail-price-b" value="350" min="50" max="2000" oninput="updateRatioUI()" class="w-16 bg-slate-50 border border-slate-300 text-agri-dark font-black text-right rounded-lg px-2 py-1 outline-none" />
-            <span class="text-slate-500">元</span>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs">
-            <span class="text-slate-600 font-bold">等效單瓶均價(500mL)：</span>
-            <span id="kpi-retail-avg" class="font-black text-amber-800 text-sm">275.0</span> <span class="text-slate-500">元</span>
-          </div>
-          <div class="bg-agri-dark text-white px-3.5 py-1.5 rounded-xl text-xs shadow-xs">
-            <span class="text-emerald-200 font-bold">每分地單次噴施花費：</span>
-            <span id="kpi-fen-cost" class="font-black text-agri-gold text-sm">110.0</span> <span class="text-emerald-100">元/分地</span>
-          </div>
-          <button onclick="openInfoModal('nsga')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
-            <span>ℹ️ 原理說明</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 雙向同步情境與 NSGA-II 比例滑桿 -->
-      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base sm:text-lg font-black text-agri-dark">NSGA-II 多目標黃金配比與情境雙向連動</h2>
-          <span id="sync-status-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-            當前模式：開花結果期 / 雙效平衡管理 (A50 : B50)
-          </span>
-        </div>
-
-        <!-- 三大情境 / 權重整合按鈕卡 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div onclick="activateMode('growth')" id="scen-card-growth" class="scen-card cursor-pointer p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-agri-primary transition">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-agri-dark text-sm">🌱 定植開根促生優先</span>
-              <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-agri-primary text-white">A75 : B25</span>
-            </div>
-            <p class="text-xs text-slate-600 mt-1.5">促生權重 60%｜補充游離胺基酸與小分子勝肽，加速定植開根（建議 1,000 倍葉噴）。</p>
-          </div>
-
-          <div onclick="activateMode('balanced')" id="scen-card-balanced" class="scen-card cursor-pointer p-4 rounded-2xl border-2 border-amber-500 bg-amber-50/50 shadow-xs transition">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-amber-950 text-sm">🍅 均衡黃金推薦 (雙效管理)</span>
-              <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-600 text-white">A50 : B50</span>
-            </div>
-            <p class="text-xs text-slate-700 mt-1.5">抗病 35%・促生 35%｜開花著果期兼顧營養供給與基礎免疫誘導（建議 500 倍）。</p>
-          </div>
-
-          <div onclick="activateMode('defense')" id="scen-card-defense" class="scen-card cursor-pointer p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-red-500 transition">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-red-950 text-sm">🔥 高溫雨季抗病優先</span>
-              <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-red-600 text-white">A25 : B75</span>
-            </div>
-            <p class="text-xs text-slate-600 mt-1.5">抗病權重 60%｜高濃度幾丁寡糖啟動防禦，對標降低青枯病發病率 &gt;30%（建議 500 倍灌根）。</p>
-          </div>
-        </div>
-
-        <!-- 比例滑桿 -->
-        <div class="bg-agri-cream rounded-2xl p-4 border border-slate-200/80">
-          <div class="flex items-end justify-between mb-2">
-            <div>
-              <span class="text-[11px] font-bold text-slate-500 block">A 劑（農廢胺基酸促生液）</span>
-              <span class="text-2xl font-black text-agri-primary"><span id="ui-a-pct">50</span>%</span>
-            </div>
-            <span class="text-xs font-bold text-slate-500 hidden sm:inline">拖動滑桿可微調任意比例（步進 5%）</span>
-            <div class="text-right">
-              <span class="text-[11px] font-bold text-slate-500 block">B 劑（黑水虻蛹殼抗病液）</span>
-              <span class="text-2xl font-black text-agri-amber"><span id="ui-b-pct">50</span>%</span>
-            </div>
-          </div>
-          <input type="range" id="ratio-slider" min="0" max="100" step="5" value="50" class="w-full ratio-bar cursor-pointer" oninput="onSliderChange(this.value)" />
-          <div class="flex justify-between text-[11px] text-slate-500 font-bold mt-1">
-            <span>0:100 (純抗病)</span>
-            <span>25:75</span>
-            <span>50:50</span>
-            <span>75:25</span>
-            <span>100:0 (純促生)</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 田間配製計算（支援田地面積多單位/略過、自訂桶容量與自訂稀釋倍數） -->
-      <div class="bg-white rounded-2xl shadow-sm border-2 border-amber-300 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
-          <h3 class="text-base sm:text-lg font-black text-agri-dark">🪣 田間配製計算（自動換算整田桶數與單桶原液用量）</h3>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">預設 20 L 背負桶</span>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <!-- 左半部：田地面積 + 噴藥桶大小 + 稀釋倍數 -->
-          <div class="lg:col-span-6 space-y-4">
-            <!-- ① 田地有多大 -->
-            <div class="bg-agri-cream p-3.5 rounded-2xl border border-slate-200/80 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="text-xs font-extrabold text-agri-dark">① 田地有多大（估算全田總桶數）：</label>
-                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer">
-                  <input type="checkbox" id="skip-area-check" onchange="toggleSkipArea(this.checked)" class="rounded text-agri-primary focus:ring-0 w-4 h-4" />
-                  <span>略過面積計算（直接算單桶用量）</span>
-                </label>
+            <!-- 非植物／色紙防呆警告區 -->
+            <div id="diagWarningCard" class="hidden bg-red-50 border border-red-300 rounded-2xl p-4 space-y-2">
+              <div class="font-bold text-red-900 text-sm flex items-center gap-1.5">
+                <span>🚫 影像檢核未通過：偵測為非植物葉片或純色人造物體</span>
               </div>
-              <div id="area-input-group" class="flex gap-2">
-                <input type="number" id="field-area-val" value="1" min="0.01" max="10000" step="0.1" oninput="updateRatioUI()" class="w-1/2 bg-white border-2 border-slate-300 focus:border-agri-primary rounded-xl px-3 py-1.5 text-sm font-black text-agri-dark outline-none" />
-                <select id="field-area-unit" onchange="updateRatioUI()" class="w-1/2 bg-white border-2 border-slate-300 focus:border-agri-primary rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold text-agri-dark outline-none">
-                  <option value="fen">分地（1分地 ≈ 100 L 水）</option>
-                  <option value="jia">甲（1甲 = 10分地 ≈ 1,000 L）</option>
-                  <option value="ha">公頃（1公頃 ≈ 10.3分地）</option>
-                  <option value="ping">坪（1分地 ≈ 293.4坪）</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- ② 噴藥桶大小 -->
-            <div class="bg-agri-cream p-3.5 rounded-2xl border border-slate-200/80">
-              <label class="block text-xs font-extrabold text-agri-dark mb-2">② 噴藥桶大小（單桶清水容量）：</label>
-              <div class="grid grid-cols-3 gap-2 mb-2">
-                <button onclick="setTankVolume(2)" id="tank-btn-2" class="tank-btn py-1.5 px-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition">2 L 試噴壺</button>
-                <button onclick="setTankVolume(20)" id="tank-btn-20" class="tank-btn py-1.5 px-2 rounded-xl border-2 border-agri-primary bg-agri-mint text-xs font-extrabold text-agri-primary transition">20 L 背負桶</button>
-                <button onclick="setTankVolume(250)" id="tank-btn-250" class="tank-btn py-1.5 px-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition">250 L 動力桶</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-amber-800 shrink-0">✎ 自訂公升數 (L)：</span>
-                <input type="number" id="custom-water-l" value="20" min="0.5" max="20000" step="0.5" oninput="onCustomTankInput(this.value)" class="w-full bg-white border-2 border-slate-300 focus:border-agri-primary rounded-xl px-3 py-1 text-sm font-black text-agri-dark outline-none" />
-              </div>
-            </div>
-
-            <!-- ③ 田間稀釋倍數 -->
-            <div class="bg-agri-cream p-3.5 rounded-2xl border border-slate-200/80">
-              <label class="block text-xs font-extrabold text-agri-dark mb-2">③ 田間稀釋倍數：</label>
-              <div class="grid grid-cols-2 gap-2 mb-2">
-                <button onclick="setDilution(1000)" id="dil-btn-1000" class="dil-btn py-1.5 px-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition">1,000 倍（日常葉噴）</button>
-                <button onclick="setDilution(500)" id="dil-btn-500" class="dil-btn py-1.5 px-2 rounded-xl border-2 border-agri-primary bg-agri-mint text-xs font-extrabold text-agri-primary transition">500 倍（逆境灌根）</button>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-amber-800 shrink-0">✎ 自訂倍數 (倍)：</span>
-                <input type="number" id="custom-dilution" value="500" min="50" max="5000" step="10" oninput="onCustomDilutionInput(this.value)" class="w-full bg-white border-2 border-slate-300 focus:border-agri-primary rounded-xl px-3 py-1 text-sm font-black text-agri-dark outline-none" />
-              </div>
-            </div>
-          </div>
-
-          <!-- 右半部：計算結果與防沉澱警語 -->
-          <div class="lg:col-span-6 flex flex-col justify-between space-y-3">
-            <!-- 全田桶數計算結果（未勾選略過時顯示） -->
-            <div id="field-buckets-card" class="bg-agri-dark text-white rounded-2xl p-4 shadow-xs">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-emerald-200">🚜 全田噴施作業桶數估算</span>
-                <span id="field-total-water-badge" class="text-xs font-extrabold bg-white/15 px-2.5 py-0.5 rounded-full text-emerald-100">
-                  總需水量：100 L
-                </span>
-              </div>
-              <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-xs text-emerald-100">共需配製</span>
-                <span id="field-bucket-count" class="text-3xl font-black text-agri-gold">5</span>
-                <span class="text-sm font-extrabold text-white">桶</span>
-                <span id="field-bucket-detail" class="text-xs text-emerald-200 ml-1">（每桶 20 L 清水）</span>
-              </div>
-            </div>
-
-            <!-- 單桶用量卡片 -->
-            <div class="bg-gradient-to-br from-emerald-50 via-white to-amber-50 rounded-2xl p-4 border-2 border-emerald-200 flex-grow flex flex-col justify-center">
-              <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-200/80">
-                <span id="tank-summary" class="text-xs font-extrabold text-agri-dark">單桶 20 L 清水・稀釋 500 倍（配比 A50 : B50）</span>
-                <span class="text-xs font-black bg-agri-dark text-agri-gold px-2.5 py-1 rounded-lg">
-                  單桶總原液：<span id="total-stock-ml">40.0</span> mL
-                </span>
-              </div>
-              <div class="grid grid-cols-2 gap-3 text-center">
-                <div class="bg-white rounded-xl p-3 border border-agri-primary/30 shadow-xs">
-                  <div class="text-xs font-extrabold text-agri-primary">每桶滴入 A 劑促生液</div>
-                  <div class="text-2xl sm:text-3xl font-black text-agri-dark mt-1"><span id="need-a-ml">20.0</span> <span class="text-xs font-bold text-slate-500">mL</span></div>
-                </div>
-                <div class="bg-white rounded-xl p-3 border border-agri-amber/40 shadow-xs">
-                  <div class="text-xs font-extrabold text-agri-amber">每桶滴入 B 劑抗病液</div>
-                  <div class="text-2xl sm:text-3xl font-black text-amber-800 mt-1"><span id="need-b-ml">20.0</span> <span class="text-xs font-bold text-slate-500">mL</span></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="bg-red-50 border-l-4 border-red-600 rounded-r-xl p-3 text-xs text-red-900 leading-relaxed">
-              <strong>⚠️ 混用標準順序：</strong>務必先將水裝入藥桶，再分別將 A 劑與 B 劑滴入水中攪拌均勻；切勿將高濃度原液直接在量杯中混合，以免產生局部沉澱或堵塞噴頭。
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 雙圖表視覺化（曲線圖 + 五維雷達圖） -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-emerald-100 p-5">
-          <h3 class="text-sm sm:text-base font-extrabold text-agri-dark mb-1">A:B 全梯度表現趨勢曲線</h3>
-          <p class="text-xs text-slate-500 mb-3">圓點標示為當前選定配比之三項核心指標表現</p>
-          <div class="relative h-64 sm:h-72 w-full">
-            <canvas id="trendChart"></canvas>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-emerald-100 p-5">
-          <h3 class="text-sm sm:text-base font-extrabold text-agri-dark mb-1">五維氣候韌性與農業效益雷達圖</h3>
-          <p class="text-xs text-slate-500 mb-3">對比蟲力蛹現 AI 雙模組配方與傳統單一化學資材</p>
-          <div class="relative h-64 sm:h-72 w-full">
-            <canvas id="radarChart"></canvas>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- 分頁 3：AI 田間葉片影像診斷助手（純淨單一診斷版）                     -->
-    <!-- ===================================================================== -->
-    <section id="panel-3" class="tab-panel hidden space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5">
-        <!-- 標題與原理說明小按鈕 -->
-        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <h2 class="text-lg sm:text-xl font-black text-agri-dark">AI 田間葉片影像診斷助手</h2>
-            <p class="text-xs text-slate-500 mt-1">自動連動第一分頁作物與微氣候參數，支援手機相機實拍上傳特徵分析與病徵體驗</p>
-          </div>
-          <button onclick="openInfoModal('rag')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition shrink-0">
-            <span>ℹ️ 原理說明</span>
-          </button>
-        </div>
-
-        <!-- 作物資訊連動帶（自動顯示分頁1所選作物，並可點選本次拍攝對象） -->
-        <div class="mt-4 bg-agri-mint/70 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs">
-            <span class="font-extrabold text-agri-primary">🔗 已連動田區種植作物：</span>
-            <span id="diag-linked-crops" class="font-bold text-agri-dark">大果番茄、甜椒</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <label for="diag-target-select" class="text-xs font-extrabold text-slate-700 shrink-0">本次拍攝診斷對象：</label>
-            <select id="diag-target-select" onchange="diagTargetCrop = this.value" class="bg-white border-2 border-agri-primary/50 rounded-xl px-3 py-1.5 text-xs font-extrabold text-agri-dark outline-none"></select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5">
-          <!-- 左半部 (5/12)：真實拍照上傳 + 3 組典型病徵體驗範本 -->
-          <div class="lg:col-span-5 space-y-4">
-            <div class="bg-agri-cream rounded-2xl p-4 border border-slate-200 space-y-4">
-              <h3 class="text-sm font-extrabold text-agri-dark">📷 步驟一：上傳田間葉片照片或選擇體驗範本</h3>
-
-              <!-- 真實拍照/上傳按鈕 -->
-              <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-agri-primary/60 hover:border-agri-primary rounded-2xl bg-white cursor-pointer transition p-4 text-center shadow-2xs">
-                <span class="text-2xl mb-1">📸</span>
-                <span class="text-xs sm:text-sm font-extrabold text-agri-primary">點擊開啟相機拍照 或 從相簿上傳照片</span>
-                <span class="text-[11px] text-slate-400 mt-1">自動分析葉片黃化與褐變像素比例並結合微氣候判讀</span>
-                <input type="file" id="leaf-upload-input" accept="image/*" capture="environment" class="hidden" onchange="handleRealImageUpload(event)" />
-              </label>
-
-              <!-- 內建 3 個田間典型病徵體驗範本 -->
-              <div>
-                <div class="text-xs font-bold text-slate-600 mb-2">或點選「田間典型病徵體驗範本」快速演示：</div>
-                <div class="space-y-2">
-                  <button onclick="runSampleDiagnosis('wilt')" class="w-full py-2.5 px-3.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-900 font-bold text-xs text-left transition flex items-center justify-between">
-                    <span>🥀 範本 A：下位葉單側萎凋伴隨莖基褐變</span>
-                    <span class="text-[11px] font-black text-red-700">測試 ➔</span>
-                  </button>
-                  <button onclick="runSampleDiagnosis('nitrogen')" class="w-full py-2.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-agri-primary font-bold text-xs text-left transition flex items-center justify-between">
-                    <span>🍂 範本 B：全株老葉均勻淡黃、生長遲緩</span>
-                    <span class="text-[11px] font-black text-agri-primary">測試 ➔</span>
-                  </button>
-                  <button onclick="runSampleDiagnosis('heat')" class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs text-left transition flex items-center justify-between">
-                    <span>🔥 範本 C：連日高溫落花嚴重、葉緣微捲</span>
-                    <span class="text-[11px] font-black text-amber-800">測試 ➔</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 右半部 (7/12)：影像預覽與 AI 診斷處方輸出 -->
-          <div class="lg:col-span-7 flex flex-col">
-            <div id="diag-result-container" class="flex-grow bg-white rounded-2xl border-2 border-slate-200 p-5 min-h-[290px] flex flex-col justify-center">
-              <!-- 初始提示 -->
-              <div id="diag-placeholder" class="text-center text-slate-400 py-8">
-                <div class="text-4xl mb-2">🔬</div>
-                <p class="text-sm font-bold text-slate-500">尚未載入診斷影像</p>
-                <p class="text-xs mt-1">請在左側上傳葉片照片，或點選任一田間病徵體驗範本</p>
-              </div>
-
-              <!-- 讀取動畫 -->
-              <div id="diag-loading" class="hidden text-center py-10 space-y-3">
-                <div class="w-11 h-11 border-4 border-agri-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
-                <p class="text-sm font-extrabold text-agri-dark">AI 多模態影像特徵與微氣候交叉分析中...</p>
-                <p class="text-xs text-slate-500">正在比對葉片黃化/褐變分布與所選茄科作物敏感度參數</p>
-              </div>
-
-              <!-- 診斷報告輸出卡 -->
-              <div id="diag-output" class="hidden space-y-4">
-                <div class="flex flex-col sm:flex-row gap-4 items-center">
-                  <canvas id="diag-preview-canvas" width="140" height="140" class="w-28 h-28 rounded-2xl border-2 border-slate-200 object-cover shrink-0 bg-slate-100 shadow-xs"></canvas>
-                  <div class="flex-grow">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span id="diag-risk-badge" class="text-xs font-black px-3 py-0.5 rounded-full bg-red-600 text-white">高風險病害預警</span>
-                      <span id="diag-crop-tag" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700">診斷作物：大果番茄</span>
-                    </div>
-                    <h4 id="diag-title" class="text-lg font-black text-agri-dark mt-2">疑似初期細菌性青枯病前兆</h4>
-                    <p id="diag-feature-note" class="text-xs text-slate-500 mt-1">影像特徵：偵測到局部灰褐萎凋區段，結合微氣候條件判定高風險。</p>
-                  </div>
-                </div>
-
-                <div id="diag-advice" class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200/80 leading-relaxed">
-                  建議立即隔離病株並針對周圍健康植株進行預防性灌根。提高 B 劑黑水虻蛹殼幾丁寡糖比例啟動系統性抗病防禦。
-                </div>
-
-                <div class="bg-agri-mint/70 border border-emerald-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div class="text-[11px] font-bold text-agri-primary">AI 推薦調配處方</div>
-                    <div id="diag-rx-text" class="text-sm font-black text-agri-dark">A25 : B75（稀釋 500 倍灌根）</div>
-                  </div>
-                  <button onclick="applyDiagPrescription()" class="px-4 py-2.5 rounded-xl bg-agri-dark hover:bg-agri-primary text-white font-extrabold text-xs sm:text-sm shadow transition">
-                    一鍵套用此處方至田間配製計算 ➔
-                  </button>
-                </div>
+              <p id="diagWarningReason" class="text-xs text-red-800 leading-relaxed"></p>
+              <div class="text-xs text-gray-600 pt-1">
+                👉 請將鏡頭對準真實茄科作物葉片（保留自然葉脈與田間背景）重新拍攝，或直接點擊左側「田間典型病徵體驗範本」查看診斷邏輯。
               </div>
             </div>
           </div>
@@ -656,892 +409,429 @@
 
   </main>
 
-  <!-- 原理說明 / 作物簡介彈出視窗 (Modal) -->
-  <div id="info-modal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="closeInfoModal()">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="modal-title" class="text-base sm:text-lg font-black text-agri-dark">說明資訊</h3>
-        <button onclick="closeInfoModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
-      </div>
-      <div id="modal-body" class="text-xs sm:text-sm text-slate-700 space-y-2.5 leading-relaxed"></div>
-      <div class="pt-2 text-right">
-        <button onclick="closeInfoModal()" class="px-4 py-2 rounded-xl bg-agri-dark text-white font-bold text-xs">我瞭解了</button>
-      </div>
-    </div>
-  </div>
+  <canvas id="analysisCanvas" class="hidden"></canvas>
 
-  <!-- 頁尾 -->
-  <footer class="bg-white border-t border-slate-200 py-3.5 text-center text-xs text-slate-500 mt-6">
-    <p>第116屆氣候變遷創意競賽｜作品名稱：<strong>蟲力蛹現</strong>｜隊伍名稱：<strong>蛹續蟲生</strong></p>
+  <footer class="bg-white border-t border-gray-200 py-4 text-center text-xs text-gray-500">
+    國立屏東科技大學 農園生產系 / 綠色科技研究所 ｜ 116年度氣候變遷創意實作競賽參賽作品《蟲力蛹現》
   </footer>
 
-  <!-- 核心運算與三段式 AI 互動邏輯 -->
   <script>
-    // =========================================================================
-    // 0. 完整 12 種經濟茄科資料庫與產區氣象資料庫
-    // =========================================================================
-    const CROPS_DB = {
-      tomato_large: {
-        name: '大果番茄',
-        icon: '🍅',
-        wiltSens: 1.18,
-        heatSens: 1.12,
-        intro: '牛番茄、黑柿番茄等鮮食與加工品種，生長期長、需肥量大，對土傳細菌性青枯病極為敏感，尤其在豪雨後放晴高溫時極易全株急速萎凋。',
-        otherPests: '銀葉粉蝨（傳播黃化捲葉病毒 TYLCV）、番茄夜蛾（鑽蛀果實）、晚疫病、根瘤線蟲。'
-      },
-      tomato_cherry: {
-        name: '小果番茄',
-        icon: '🍒',
-        wiltSens: 1.15,
-        heatSens: 1.10,
-        intro: '聖女、玉女、橙蜜香等高經濟價值設施或露天栽培品種，連續採收期長，根系負擔重，高溫易造成著果不良與裂果。',
-        otherPests: '銀葉粉蝨、二點葉蟎（紅蜘蛛）、白粉病、早疫病。'
-      },
-      sweet_pepper: {
-        name: '甜椒（彩椒）',
-        icon: '🫑',
-        wiltSens: 1.15,
-        heatSens: 1.15,
-        intro: '果肉厚實但根系較淺，不耐積水與高溫，淹水後根圈缺氧極易誘發青枯病與疫病，高溫超過 32°C 易落花落果。',
-        otherPests: '南黃薊馬（造成果皮木栓化結痂）、細蟎、炭疽病、細菌性斑點病。'
-      },
-      green_pepper: {
-        name: '青椒',
-        icon: '🫑',
-        wiltSens: 1.12,
-        heatSens: 1.08,
-        intro: '採收嫩果為主，分枝性強且需持續補充胺基酸維持果型飽滿，連作田區易累積青枯病菌。',
-        otherPests: '薊馬、蚜蟲（傳播病毒病）、炭疽病、白粉病。'
-      },
-      chili_pepper: {
-        name: '辣椒',
-        icon: '🌶️',
-        wiltSens: 1.08,
-        heatSens: 1.00,
-        intro: '朝天椒、剝皮椒等耐熱性較甜椒佳，但夏季暴雨積水仍常引發青枯病與疫病導致成片枯死。',
-        otherPests: '茶細蟎（新葉皺縮變形）、薊馬、炭疽病（果實凹陷輪紋斑）、果實蠅。'
-      },
-      eggplant: {
-        name: '長茄／圓茄',
-        icon: '🍆',
-        wiltSens: 1.05,
-        heatSens: 0.98,
-        intro: '喜溫暖濕潤氣候，但連作障礙明顯，青枯病與半身萎凋病為主要土傳威脅，需定期維護根圈益生菌相。',
-        otherPests: '茄螟（鑽蛀嫩梢與果實）、二點葉蟎、神澤氏葉蟎、褐紋病。'
-      },
-      potato: {
-        name: '馬鈴薯',
-        icon: '🥔',
-        wiltSens: 1.12,
-        heatSens: 1.18,
-        intro: '冷涼季重要塊莖作物，種薯帶菌或田間高溫多濕時極易爆發青枯病（褐腐病），導致塊莖維管束環狀褐變腐爛。',
-        otherPests: '晚疫病（低溫高濕毀滅性病害）、瘡痂病、馬鈴薯塊莖蛾、蚜蟲。'
-      },
-      goji: {
-        name: '枸杞',
-        icon: '🌿',
-        wiltSens: 0.95,
-        heatSens: 0.95,
-        intro: '多年生茄科灌木（葉用嫩梢或果用），適應力較強，但夏季高濕通風不良時仍需防範根腐與葉部病害。',
-        otherPests: '枸杞癭蟎（葉片起癭瘤）、蚜蟲、白粉病、炭疽病。'
-      },
-      tamarillo: {
-        name: '樹番茄',
-        icon: '🥭',
-        wiltSens: 1.05,
-        heatSens: 1.12,
-        intro: '多年生亞熱帶茄科小喬木，多栽培於中低海拔山區，淺根怕澇，土壤排水不良時易受青枯病與根腐病侵襲。',
-        otherPests: '東方果實蠅、蚜蟲、白粉病、病毒病。'
-      },
-      cape_gooseberry: {
-        name: '燈籠果（黃金莓）',
-        icon: '🏮',
-        wiltSens: 1.02,
-        heatSens: 1.05,
-        intro: '果實包覆於宿存花萼內，風味酸甜，近年興起之高單價特色茄科作物，需注意雨季濕度管理與微量元素補充。',
-        otherPests: '夜蛾類幼蟲（啃食花萼與果實）、粉蝨、白粉病。'
-      },
-      pepino: {
-        name: '人參果（香瓜茄）',
-        icon: '🍈',
-        wiltSens: 1.06,
-        heatSens: 1.10,
-        intro: '原產南美安第斯山脈之茄科果樹，忌高溫高濕，台灣平地夏秋之交若遇豪雨極易發生青枯病與疫病。',
-        otherPests: '紅蜘蛛（葉蟎）、粉蝨、灰黴病、疫病。'
-      },
-      physalis: {
-        name: '酸漿',
-        icon: '🌱',
-        wiltSens: 0.96,
-        heatSens: 0.96,
-        intro: '一年生或多年生草本茄科植物（觀賞與藥食兼用），生命力強，但密集種植於高溫多雨季節仍須防範土傳病害。',
-        otherPests: '茄二十八星瓢蟲（啃食葉肉呈網狀）、蚜蟲、葉斑病。'
-      }
-    };
+    // 全域狀態管理
+    let currentRecommendation = { ratio: '25:75', dilution: '500' };
+    let diagRecommendation = { ratio: '50:50', dilution: '500' };
 
-    const REGIONS_WEATHER = {
-      default_tw: { label: '全台氣候基準', temp: 28, humid: 76, rain: 35 },
-      pingtung_neipu: { label: '屏東內埔/高樹', temp: 33, humid: 85, rain: 70 },
-      kaohsiung_meinong: { label: '高雄美濃/旗山', temp: 32, humid: 82, rain: 60 },
-      tainan_shanhua: { label: '台南善化/官田', temp: 31, humid: 79, rain: 45 },
-      chiayi_taibao: { label: '嘉義太保/水上', temp: 30, humid: 78, rain: 40 },
-      yunlin_xiluo: { label: '雲林西螺/二崙', temp: 29, humid: 77, rain: 35 },
-      changhua_xihu: { label: '彰化溪湖/永靖', temp: 29, humid: 76, rain: 30 },
-      nantou_puli: { label: '南投埔里/信義', temp: 25, humid: 74, rain: 30 },
-      taichung_xinshe: { label: '台中新社/東勢', temp: 27, humid: 75, rain: 35 },
-      hualien_jian: { label: '花蓮吉安/壽豐', temp: 29, humid: 84, rain: 65 }
-    };
-
-    let selectedCrops = new Set(['tomato_large', 'sweet_pepper']);
-    let currentGrowthStage = 'flowering';
-    let hasWiltHistory = false;
-    let currentRegion = 'default_tw';
-    let twinRecommendedMode = 'balanced';
-    let twinRecommendedDilution = 500;
-
-    const MODES = {
-      growth: {
-        key: 'growth',
-        scenName: '定植初期 / 日常營養促生',
-        defaultAPct: 75,
-        defaultDilution: 1000
-      },
-      balanced: {
-        key: 'balanced',
-        scenName: '開花結果期 / 雙效平衡管理',
-        defaultAPct: 50,
-        defaultDilution: 500
-      },
-      defense: {
-        key: 'defense',
-        scenName: '高溫暴雨預警 / 青枯病高風險期',
-        defaultAPct: 25,
-        defaultDilution: 500
-      }
-    };
-
-    let currentModeKey = 'balanced';
-    let currentAPct = 50;
-    let tankVolumeL = 20;
-    let dilutionFactor = 500;
-
-    let diagTargetCrop = 'tomato_large';
-    let diagRecommendedMode = 'defense';
-    let diagRecommendedDilution = 500;
-
-    let trendChart = null;
-    let radarChart = null;
-
-    // =========================================================================
-    // 1. 分頁切換與彈出視窗 (Modal)
-    // =========================================================================
-    function switchTab(tabNum) {
-      [1, 2, 3].forEach(n => {
-        const panel = document.getElementById(`panel-${n}`);
-        const btn = document.getElementById(`tab-btn-${n}`);
-        if (n === tabNum) {
+    // 分頁切換
+    function switchTab(tabIndex) {
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`panel-tab${i}`);
+        const btn = document.getElementById(`btn-tab${i}`);
+        if (i === tabIndex) {
           panel.classList.remove('hidden');
-          btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-agri-gold text-agri-dark shadow-md transition';
-          btn.querySelector('span:first-child').className = 'w-5 h-5 rounded-full bg-agri-dark text-agri-gold text-xs flex items-center justify-center shrink-0';
+          btn.className = 'tab-active py-3 px-4 rounded-xl text-sm md:text-base transition flex items-center justify-center gap-2';
         } else {
           panel.classList.add('hidden');
-          btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2.5 px-2 sm:px-4 rounded-xl font-extrabold text-xs sm:text-sm bg-white/10 text-emerald-100 hover:bg-white/20 transition';
-          btn.querySelector('span:first-child').className = 'w-5 h-5 rounded-full bg-white/20 text-white text-xs flex items-center justify-center shrink-0';
+          btn.className = 'tab-inactive py-3 px-4 rounded-xl text-sm md:text-base transition flex items-center justify-center gap-2';
         }
-      });
-
-      if (tabNum === 2) {
-        updateRatioUI();
-      } else if (tabNum === 3) {
-        syncCropsToDiagnosis();
       }
     }
 
-    const INFO_CONTENT = {
-      twin: {
-        title: 'ℹ️ 茄科作物栽培曆數位分身｜演算原理',
-        html: `
-          <p><strong>1. 多源數據融合：</strong>系統模擬串接中央氣象署 (CWA) 農業氣象站預報 API（氣溫、相對濕度、累積降雨機率），並結合農民選取的茄科作物敏感度權重與田區青枯病發生史。</p>
-          <p><strong>2. 複選最高規格預警機制：</strong>當田區混種多種茄科時，數位分身會自動鎖定對青枯病或高溫最敏感的作物門檻進行預警，避免局部病害擴散。</p>
-          <p><strong>3. 預警閾值邏輯：</strong>茄科青枯病菌在「氣溫 &gt;30°C 且高濕連雨」環境下繁殖極快，若田區曾發生過青枯病，系統會提早提高風險值並建議切換至高比例幾丁寡糖防禦模式（A25:B75）。</p>
-        `
-      },
-      nsga: {
-        title: 'ℹ️ NSGA-II 多目標演化演算法與生物資材原理',
-        html: `
-          <p><strong>1. 雙模組協同機制：</strong>A 劑為農業副產物微生物發酵之游離胺基酸促生液；B 劑為黑水虻蛹殼經 <em>Bacillus</em> 菌株生物轉化之幾丁寡糖抗病液。</p>
-          <p><strong>2. 科學防效背書：</strong>依據 Kemboi et al. (2022) 研究證實，黑水虻蛹殼幾丁質／幾丁聚醣應用可有效降低番茄細菌性青枯病發病率達 <strong>30.31%～34.95%</strong>。</p>
-          <p><strong>3. NSGA-II 多目標最佳化：</strong>透過非支配排序遺傳演算法在「抗病防禦力」、「植株促生恢復力」與「藥液懸浮穩定度」之間求取最佳配比，並結合田地面積與噴藥桶規格自動換算實際用量。</p>
-        `
-      },
-      rag: {
-        title: 'ℹ️ AI 田間葉片影像診斷原理',
-        html: `
-          <p><strong>1. 多模態交叉判讀：</strong>農民拍攝或上傳葉片照片後，系統於前端進行影像色彩空間特徵分析（辨識葉綠素流失黃化區與維管束受阻褐變萎凋區），並交叉比對第一分頁的「作物種類」與「即時氣象風險」。</p>
-          <p><strong>2. 精準處方連動：</strong>判讀完成後自動生成對應的 A:B 劑黃金比例與稀釋倍數，一鍵即可帶入第二分頁進行全田桶數與毫升數換算。</p>
-        `
+    // 茄科複選下拉控制
+    function toggleCropDropdown() {
+      document.getElementById('cropDropdown').classList.toggle('hidden');
+    }
+
+    function updateCropSelection() {
+      const checked = Array.from(document.querySelectorAll('.crop-cb:checked')).map(cb => cb.value);
+      const label = checked.length > 0 ? checked.join('、') : '未選擇（預設大果番茄）';
+      document.getElementById('selectedCropsText').textContent = label;
+      document.getElementById('diagCropTag').textContent = `目標作物：${checked[0] || '大果番茄'}`;
+      runRiskAssessment();
+    }
+
+    // 點擊外部關閉下拉選單
+    document.addEventListener('click', function(e) {
+      const dropdown = document.getElementById('cropDropdown');
+      const btn = e.target.closest('button[onclick="toggleCropDropdown()"]');
+      if (!dropdown.contains(e.target) && !btn) {
+        dropdown.classList.add('hidden');
       }
-    };
+    });
 
-    function openInfoModal(key) {
-      const data = INFO_CONTENT[key];
-      document.getElementById('modal-title').textContent = data.title;
-      document.getElementById('modal-body').innerHTML = data.html;
-      const modal = document.getElementById('info-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+    // 產區氣象預設
+    function applyRegionPreset() {
+      const region = document.getElementById('regionSelect').value;
+      const presets = {
+        pingtung: { temp: 35.5, humid: 84 },
+        chiayi: { temp: 34.0, humid: 76 },
+        changhua: { temp: 33.5, humid: 82 },
+        nantou: { temp: 29.0, humid: 72 }
+      };
+      if (presets[region]) {
+        document.getElementById('tempInput').value = presets[region].temp;
+        document.getElementById('humidInput').value = presets[region].humid;
+        runRiskAssessment();
+      }
     }
 
-    function openCropDetailModal(cropKey) {
-      const crop = CROPS_DB[cropKey];
-      if (!crop) return;
-      document.getElementById('modal-title').textContent = `${crop.icon} ${crop.name}｜作物特性與病蟲害提醒`;
-      document.getElementById('modal-body').innerHTML = `
-        <div class="bg-agri-mint/70 p-3.5 rounded-xl border border-emerald-200">
-          <div class="font-extrabold text-agri-primary mb-1">🌱 作物栽培特性簡介：</div>
-          <p>${crop.intro}</p>
-        </div>
-        <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200">
-          <div class="font-extrabold text-amber-900 mb-1">🐛 除青枯病外，其他須注意病蟲害：</div>
-          <p>${crop.otherPests}</p>
-        </div>
-      `;
-      const modal = document.getElementById('info-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+    function setCustomRegion() {
+      document.getElementById('regionSelect').value = 'custom';
     }
 
-    function closeInfoModal() {
-      const modal = document.getElementById('info-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    // 分頁一：逆境風險評估與配比演算
+    function runRiskAssessment() {
+      const stage = document.getElementById('growthStage').value;
+      const temp = parseFloat(document.getElementById('tempInput').value) || 30;
+      const humid = parseFloat(document.getElementById('humidInput').value) || 75;
+      const hasWilt = document.getElementById('wiltHistory').checked;
 
-    // =========================================================================
-    // 2. 分頁 1：茄科作物栽培曆數位分身邏輯
-    // =========================================================================
-    function addCropFromDropdown(cropKey) {
-      const selectEl = document.getElementById('solanaceae-select');
-      if (!cropKey) return;
-      selectedCrops.add(cropKey);
-      selectEl.value = '';
-      renderSelectedCropChips();
-      updateDigitalTwin();
-    }
+      // 計算熱緊迫分數
+      let heatScore = Math.min(100, Math.max(15, Math.round((temp - 24) * 7.2)));
+      // 計算青枯病風險分數
+      let wiltScore = Math.min(100, Math.max(15, Math.round((temp - 24) * 4.5 + (humid - 55) * 0.9 + (hasWilt ? 22 : 0))));
 
-    function removeCropChip(cropKey) {
-      if (selectedCrops.size <= 1) return; // 至少保留一種作物
-      selectedCrops.delete(cropKey);
-      renderSelectedCropChips();
-      updateDigitalTwin();
-    }
+      document.getElementById('heatScoreText').textContent = `${heatScore} / 100`;
+      document.getElementById('heatBar').style.width = `${heatScore}%`;
+      document.getElementById('wiltScoreText').textContent = `${wiltScore} / 100`;
+      document.getElementById('wiltBar').style.width = `${wiltScore}%`;
 
-    function renderSelectedCropChips() {
-      const container = document.getElementById('selected-crops-chips');
-      container.innerHTML = '';
+      const badge = document.getElementById('riskBadge');
+      let ratio = '50:50';
+      let dilution = '500';
+      let title = '';
+      let desc = '';
 
-      let maxWilt = 0;
-      let mostSensName = '';
-
-      selectedCrops.forEach(key => {
-        const crop = CROPS_DB[key];
-        if (!crop) return;
-        if (crop.wiltSens >= maxWilt) {
-          maxWilt = crop.wiltSens;
-          mostSensName = crop.name;
-        }
-
-        const chip = document.createElement('div');
-        chip.className = 'inline-flex items-center gap-1.5 bg-white border-2 border-agri-primary text-agri-dark px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs';
-        chip.innerHTML = `
-          <span>${crop.icon} ${crop.name}</span>
-          <button type="button" onclick="openCropDetailModal('${key}')" title="查看作物簡介與其他病蟲害" class="px-1.5 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-agri-primary text-[11px] font-black transition">
-            ℹ️
-          </button>
-          ${selectedCrops.size > 1 ? `<button type="button" onclick="removeCropChip('${key}')" title="移除此作物" class="text-slate-400 hover:text-red-600 font-black ml-0.5">✕</button>` : ''}
-        `;
-        container.appendChild(chip);
-      });
-
-      document.getElementById('crop-sensitivity-note').textContent =
-        `以最高敏感度作物（${mostSensName}）基準預警`;
-    }
-
-    function setGrowthStage(stage) {
-      currentGrowthStage = stage;
-      ['seedling', 'flowering', 'harvest'].forEach(s => {
-        const btn = document.getElementById(`stage-btn-${s}`);
-        if (s === stage) {
-          btn.className = 'stage-btn py-2 px-3 rounded-xl border-2 border-agri-primary bg-agri-mint text-agri-primary font-extrabold text-xs text-left transition shadow-xs';
-        } else {
-          btn.className = 'stage-btn py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs text-left transition';
-        }
-      });
-      updateDigitalTwin();
-    }
-
-    function setWiltHistory(hasHistory) {
-      hasWiltHistory = hasHistory;
-      const btnNo = document.getElementById('hist-btn-no');
-      const btnYes = document.getElementById('hist-btn-yes');
-      if (!hasHistory) {
-        btnNo.className = 'hist-btn py-2.5 px-3 rounded-xl border-2 border-agri-primary bg-agri-mint text-agri-primary font-extrabold text-xs text-left transition shadow-xs';
-        btnYes.className = 'hist-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs text-left transition';
+      if (wiltScore >= 75 || (hasWilt && humid >= 80)) {
+        ratio = '25:75';
+        dilution = wiltScore >= 88 ? '300' : '500';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800';
+        badge.textContent = '⚠️ 高風險雙重逆境預警（高溫＋青枯病誘發）';
+        title = `建議比例 A25 : B75（強化抗病防禦＋根圈保護）`;
+        desc = `未來 3 日高溫達 ${temp}°C 且濕度 ${humid}%，極易誘發土壤青枯病菌繁殖與維管束阻塞。建議於逆境來臨前 3–5 天，以稀釋 ${dilution} 倍進行葉面噴施與根圈灌注，提高幾丁寡糖比例以活化植物防禦反應。`;
+      } else if (heatScore >= 72 || stage === 'fruiting') {
+        ratio = '75:25';
+        dilution = '500';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800';
+        badge.textContent = '🔥 中高溫熱緊迫預警（營養抗逆與著果維護）';
+        title = `建議比例 A75 : B25（高營養抗逆＋提升抗氧化力）`;
+        desc = `當前氣溫偏高（${temp}°C）易導致光合作用受阻與落花裂果。提高 A 劑游離胺基酸與小分子胜肽比例，可快速補充逆境下根系吸收受阻之養分並維持果實充實率。`;
       } else {
-        btnNo.className = 'hist-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs text-left transition';
-        btnYes.className = 'hist-btn py-2.5 px-3 rounded-xl border-2 border-red-500 bg-red-50 text-red-900 font-extrabold text-xs text-left transition shadow-xs';
+        ratio = '50:50';
+        dilution = '800';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        badge.textContent = '✅ 氣候穩定・適合常規雙效預防保養';
+        title = `建議比例 A50 : B50（開根促生＋基礎免疫建立）`;
+        desc = `目前氣象條件尚屬平穩，建議以 1:1 黃金平衡配方稀釋 800 倍進行定期葉面保養，兼顧營養生長與基礎抗病力儲備。`;
       }
-      updateDigitalTwin();
+
+      const [rA, rB] = ratio.split(':');
+      currentRecommendation = { ratio, dilution };
+      document.getElementById('prescriptionTitle').textContent = title;
+      document.getElementById('prescriptionDesc').textContent = desc;
+      document.getElementById('ratioAText').textContent = `${rA}%`;
+      document.getElementById('ratioBText').textContent = `${rB}%`;
+      document.getElementById('dilutionText').textContent = `${dilution} 倍`;
     }
 
-    function onRegionChange(regionKey) {
-      currentRegion = regionKey;
-      const displayCards = document.getElementById('weather-display-cards');
-      const customBox = document.getElementById('weather-custom-box');
-
-      if (regionKey === 'custom') {
-        displayCards.classList.add('hidden');
-        customBox.classList.remove('hidden');
-      } else {
-        displayCards.classList.remove('hidden');
-        customBox.classList.add('hidden');
-        const w = REGIONS_WEATHER[regionKey] || REGIONS_WEATHER.default_tw;
-        document.getElementById('disp-temp').textContent = w.temp;
-        document.getElementById('disp-humid').textContent = w.humid;
-        document.getElementById('disp-rain').textContent = w.rain;
-      }
-      updateDigitalTwin();
-    }
-
-    function getActiveWeatherValues() {
-      if (currentRegion === 'custom') {
-        return {
-          temp: parseFloat(document.getElementById('custom-temp').value) || 28,
-          humid: parseFloat(document.getElementById('custom-humid').value) || 75,
-          rain: parseFloat(document.getElementById('custom-rain').value) || 30
-        };
-      }
-      return REGIONS_WEATHER[currentRegion] || REGIONS_WEATHER.default_tw;
-    }
-
-    function updateDigitalTwin() {
-      const { temp, humid, rain } = getActiveWeatherValues();
-
-      let maxWiltSens = 1.0;
-      let maxHeatSens = 1.0;
-      selectedCrops.forEach(k => {
-        if (CROPS_DB[k] && CROPS_DB[k].wiltSens > maxWiltSens) maxWiltSens = CROPS_DB[k].wiltSens;
-        if (CROPS_DB[k] && CROPS_DB[k].heatSens > maxHeatSens) maxHeatSens = CROPS_DB[k].heatSens;
-      });
-
-      const stageFactor = currentGrowthStage === 'flowering' ? 1.08 : (currentGrowthStage === 'harvest' ? 1.05 : 0.95);
-      const historyBoost = hasWiltHistory ? 18 : 0; // 曾發生過青枯病則風險基準提高 18%
-
-      const rawWilt = ((temp - 20) * 1.85 + (humid - 50) * 0.62 + rain * 0.34) * maxWiltSens * stageFactor + historyBoost;
-      const wiltRisk = Math.min(99, Math.max(8, Math.round(rawWilt)));
-
-      const rawHeat = ((temp - 22) * 4.5 + (humid - 60) * 0.3) * maxHeatSens;
-      const heatRisk = Math.min(99, Math.max(5, Math.round(rawHeat)));
-
-      document.getElementById('dt-wilt-risk').innerHTML = `${wiltRisk}<span class="text-base font-bold">%</span>`;
-      document.getElementById('dt-heat-risk').innerHTML = `${heatRisk}<span class="text-base font-bold">%</span>`;
-
-      const wiltBar = document.getElementById('dt-wilt-bar');
-      const heatBar = document.getElementById('dt-heat-bar');
-      wiltBar.style.width = `${wiltRisk}%`;
-      heatBar.style.width = `${heatRisk}%`;
-      wiltBar.className = `h-full transition-all duration-300 ${wiltRisk >= 68 ? 'bg-red-600' : (wiltRisk >= 38 ? 'bg-amber-500' : 'bg-emerald-500')}`;
-      heatBar.className = `h-full transition-all duration-300 ${heatRisk >= 68 ? 'bg-red-600' : (heatRisk >= 38 ? 'bg-amber-500' : 'bg-emerald-500')}`;
-
-      const alertCard = document.getElementById('dt-alert-card');
-      const lightBadge = document.getElementById('dt-light-badge');
-      const recTag = document.getElementById('dt-rec-ratio-tag');
-      const alertTitle = document.getElementById('dt-alert-title');
-      const alertDesc = document.getElementById('dt-alert-desc');
-
-      if (wiltRisk >= 68 || heatRisk >= 72) {
-        twinRecommendedMode = 'defense';
-        twinRecommendedDilution = 500;
-        alertCard.className = 'flex-grow rounded-2xl p-5 border-2 border-red-500 bg-red-50/80 flex flex-col justify-between transition-all';
-        lightBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-red-600 text-white';
-        lightBadge.textContent = '🔴 高風險預警・立即啟動抗病防禦';
-        recTag.className = 'text-xs font-black text-red-900 bg-white px-2.5 py-1 rounded-lg border border-red-200';
-        recTag.textContent = '建議配比 A25 : B75';
-        alertTitle.className = 'text-base sm:text-lg font-black text-red-950 mt-3';
-        alertTitle.textContent = hasWiltHistory
-          ? '曾發生過青枯病田區＋高溫高濕警報！請立即預防灌根'
-          : '高溫高濕警報！青枯病與熱緊迫風險劇增';
-        alertDesc.textContent = '當前氣候與田區條件極易誘發青枯病菌繁殖與高溫落花。建議立即切換為 A25:B75 高抗病處方（稀釋 500 倍根部灌注），利用高濃度黑水虻蛹殼幾丁寡糖啟動維管束防禦屏障。';
-      } else if (wiltRisk >= 38 || currentGrowthStage === 'flowering') {
-        twinRecommendedMode = 'balanced';
-        twinRecommendedDilution = 500;
-        alertCard.className = 'flex-grow rounded-2xl p-5 border-2 border-amber-400 bg-amber-50/70 flex flex-col justify-between transition-all';
-        lightBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-white';
-        lightBadge.textContent = '🟡 中度風險・雙效平衡調適期';
-        recTag.className = 'text-xs font-black text-amber-900 bg-white px-2.5 py-1 rounded-lg border border-amber-200';
-        recTag.textContent = '建議配比 A50 : B50';
-        alertTitle.className = 'text-base sm:text-lg font-black text-amber-950 mt-3';
-        alertTitle.textContent = '溫濕度適中，建議維持營養與基礎防禦雙軌並行';
-        alertDesc.textContent = '目前處於關鍵生長期或局部陣雨前夕，建議採用 A50:B50 均衡黃金配方（稀釋 500 倍），兼顧果實發育所需農廢胺基酸與幾丁寡糖基礎免疫誘導。';
-      } else {
-        twinRecommendedMode = 'growth';
-        twinRecommendedDilution = 1000;
-        alertCard.className = 'flex-grow rounded-2xl p-5 border-2 border-agri-primary bg-agri-mint/70 flex flex-col justify-between transition-all';
-        lightBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-agri-primary text-white';
-        lightBadge.textContent = '🟢 低風險安全期・日常促生模式';
-        recTag.className = 'text-xs font-black text-agri-primary bg-white px-2.5 py-1 rounded-lg border border-emerald-200';
-        recTag.textContent = '建議配比 A75 : B25';
-        alertTitle.className = 'text-base sm:text-lg font-black text-agri-dark mt-3';
-        alertTitle.textContent = '微氣候穩定清爽，最適合強化根系與營養生長';
-        alertDesc.textContent = '目前病害與熱緊迫風險低，建議採用 A75:B25 日常促生配方（稀釋 1,000 倍葉面噴施），以高比例游離胺基酸促進光合作用與根圈益生菌定殖。';
-      }
-    }
-
-    function applyTwinPrescription() {
-      activateMode(twinRecommendedMode);
-      setDilution(twinRecommendedDilution, true);
+    // 一鍵套用至分頁二
+    function applyToCalculator() {
+      document.getElementById('calcRatio').value = currentRecommendation.ratio;
+      document.getElementById('calcDilution').value = currentRecommendation.dilution;
+      calculateTanks();
       switchTab(2);
     }
 
-    // =========================================================================
-    // 3. 分頁 2：NSGA-II 黃金配比與田間配製計算邏輯
-    // =========================================================================
-    function evaluateFormula(aPct) {
-      const x = aPct / 100.0;
-      const b = 1.0 - x;
-      const priceA = parseFloat(document.getElementById('retail-price-a').value) || 200;
-      const priceB = parseFloat(document.getElementById('retail-price-b').value) || 350;
+    // 分頁二：田間面積與桶數計算機
+    function calculateTanks() {
+      const val = parseFloat(document.getElementById('areaValue').value) || 0;
+      const unit = document.getElementById('areaUnit').value;
+      const tankCap = parseFloat(document.getElementById('tankCapacity').value) || 20;
+      const ratioStr = document.getElementById('calcRatio').value;
+      const dilution = parseFloat(document.getElementById('calcDilution').value) || 500;
 
-      const defense = Math.min(100, Math.max(0, 18.0 + 74.0 * Math.pow(b, 0.85) + 11.0 * x * b));
-      const growth = Math.min(100, Math.max(0, 22.0 + 71.0 * Math.pow(x, 0.82) + 9.0 * x * b));
-      const stability = Math.min(100, Math.max(0, 96.0 - 26.0 * (x * b)));
-      const retailAvg500 = x * priceA + b * priceB;
-
-      const safeDil = dilutionFactor > 0 ? dilutionFactor : 500;
-      const stockMlPerFen = 100000 / safeDil; // 1分地標準用水 100 L
-      const costPerFen = (stockMlPerFen / 500.0) * retailAvg500;
-
-      return {
-        aPct,
-        bPct: 100 - aPct,
-        defense: Number(defense.toFixed(1)),
-        growth: Number(growth.toFixed(1)),
-        stability: Number(stability.toFixed(1)),
-        retailAvg500: Number(retailAvg500.toFixed(1)),
-        costPerFen: Number(costPerFen.toFixed(1)),
-        carbonScore: Number((88.0 + 8.0 * x).toFixed(1)),
-        convenienceScore: 92.0
+      // 換算成公頃 (ha)
+      const unitToHa = {
+        ping: 0.00033058,
+        fen: 0.09699,
+        jia: 0.9699,
+        ha: 1.0
       };
+      const ha = val * (unitToHa[unit] || 0.09699);
+      // 慣行田間噴施用水量基準：每公頃約 1000 公升（即每分地約 100 公升）
+      const totalLiters = Math.max(0, ha * 1000);
+      const tanks = totalLiters / tankCap;
+
+      const [rA, rB] = ratioStr.split(':').map(Number);
+      // 每桶原液總量 (mL) = (桶容量 L * 1000 mL) / 稀釋倍數
+      const perTankTotalMl = (tankCap * 1000) / dilution;
+      const perTankAMl = perTankTotalMl * (rA / 100);
+      const perTankBMl = perTankTotalMl * (rB / 100);
+
+      const totalStockMl = (totalLiters * 1000) / dilution;
+      const totalAMl = totalStockMl * (rA / 100);
+      const totalBMl = totalStockMl * (rB / 100);
+
+      document.getElementById('areaConvertedText').textContent =
+        `換算標準面積：約 ${ha.toFixed(3)} 公頃（預估總稀釋用水量 ${Math.round(totalLiters)} 公升）`;
+      document.getElementById('totalTanksText').textContent = tanks.toFixed(1);
+      document.getElementById('totalWaterText').textContent =
+        `總稀釋用水量：${Math.round(totalLiters)} 公升 ｜ 總原液需求：${Math.round(totalStockMl)} mL`;
+      document.getElementById('perTankLiter').textContent = tankCap;
+      document.getElementById('perTankA').innerHTML = `${perTankAMl.toFixed(1)} <small class="text-xs font-normal">mL</small>`;
+      document.getElementById('perTankB').innerHTML = `${perTankBMl.toFixed(1)} <small class="text-xs font-normal">mL</small>`;
+      document.getElementById('totalA').textContent = `${Math.round(totalAMl)} mL`;
+      document.getElementById('totalB').textContent = `${Math.round(totalBMl)} mL`;
     }
 
-    function activateMode(modeKey) {
-      currentModeKey = modeKey;
-      const mode = MODES[modeKey];
-      currentAPct = mode.defaultAPct;
-      document.getElementById('ratio-slider').value = currentAPct;
-      setDilution(mode.defaultDilution, false);
-      updateRatioUI();
-    }
-
-    function onSliderChange(val) {
-      currentAPct = parseInt(val, 10);
-      if (currentAPct >= 63) {
-        currentModeKey = 'growth';
-      } else if (currentAPct < 38) {
-        currentModeKey = 'defense';
-      } else {
-        currentModeKey = 'balanced';
+    // ==================== 分頁三：層級一精細影像特徵檢核演算法 ====================
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      const s = max === 0 ? 0 : d / max;
+      const v = max;
+      if (d !== 0) {
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h *= 60;
       }
-      updateRatioUI();
+      return { h, s, v };
     }
 
-    function toggleSkipArea(isSkipped) {
-      const group = document.getElementById('area-input-group');
-      const card = document.getElementById('field-buckets-card');
-      if (isSkipped) {
-        group.classList.add('opacity-40', 'pointer-events-none');
-        card.classList.add('hidden');
-      } else {
-        group.classList.remove('opacity-40', 'pointer-events-none');
-        card.classList.remove('hidden');
-      }
-      updateRatioUI();
-    }
-
-    function setTankVolume(liters) {
-      tankVolumeL = liters;
-      document.getElementById('custom-water-l').value = liters;
-      [2, 20, 250].forEach(p => {
-        const btn = document.getElementById(`tank-btn-${p}`);
-        btn.className = (p === liters)
-          ? 'tank-btn py-1.5 px-2 rounded-xl border-2 border-agri-primary bg-agri-mint text-xs font-extrabold text-agri-primary transition'
-          : 'tank-btn py-1.5 px-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition';
-      });
-      updateRatioUI();
-    }
-
-    function onCustomTankInput(val) {
-      const parsed = parseFloat(val);
-      tankVolumeL = parsed > 0 ? parsed : 20;
-      [2, 20, 250].forEach(p => {
-        const btn = document.getElementById(`tank-btn-${p}`);
-        btn.className = (p === parsed)
-          ? 'tank-btn py-1.5 px-2 rounded-xl border-2 border-agri-primary bg-agri-mint text-xs font-extrabold text-agri-primary transition'
-          : 'tank-btn py-1.5 px-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition';
-      });
-      updateRatioUI();
-    }
-
-    function setDilution(factor, triggerUpdate = true) {
-      dilutionFactor = factor;
-      document.getElementById('custom-dilution').value = factor;
-      [1000, 500].forEach(p => {
-        const btn = document.getElementById(`dil-btn-${p}`);
-        btn.className = (p === factor)
-          ? 'dil-btn py-1.5 px-2 rounded-xl border-2 border-agri-primary bg-agri-mint text-xs font-extrabold text-agri-primary transition'
-          : 'dil-btn py-1.5 px-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition';
-      });
-      if (triggerUpdate) updateRatioUI();
-    }
-
-    function onCustomDilutionInput(val) {
-      const parsed = parseFloat(val);
-      dilutionFactor = parsed > 0 ? parsed : 500;
-      [1000, 500].forEach(p => {
-        const btn = document.getElementById(`dil-btn-${p}`);
-        btn.className = (p === parsed)
-          ? 'dil-btn py-1.5 px-2 rounded-xl border-2 border-agri-primary bg-agri-mint text-xs font-extrabold text-agri-primary transition'
-          : 'dil-btn py-1.5 px-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 transition';
-      });
-      updateRatioUI();
-    }
-
-    function updateRatioUI() {
-      const cur = evaluateFormula(currentAPct);
-
-      const cardStyles = {
-        growth: 'scen-card cursor-pointer p-4 rounded-2xl border-2 border-agri-primary bg-agri-mint/50 shadow-xs transition',
-        balanced: 'scen-card cursor-pointer p-4 rounded-2xl border-2 border-amber-500 bg-amber-50/50 shadow-xs transition',
-        defense: 'scen-card cursor-pointer p-4 rounded-2xl border-2 border-red-600 bg-red-50/50 shadow-xs transition'
-      };
-      ['growth', 'balanced', 'defense'].forEach(k => {
-        document.getElementById(`scen-card-${k}`).className = (k === currentModeKey)
-          ? cardStyles[k]
-          : 'scen-card cursor-pointer p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition';
-      });
-
-      const mode = MODES[currentModeKey];
-      document.getElementById('sync-status-badge').textContent =
-        `當前模式：${mode.scenName} (A${cur.aPct} : B${cur.bPct})`;
-
-      document.getElementById('ui-a-pct').textContent = cur.aPct;
-      document.getElementById('ui-b-pct').textContent = cur.bPct;
-      document.getElementById('kpi-retail-avg').textContent = cur.retailAvg500;
-      document.getElementById('kpi-fen-cost').textContent = cur.costPerFen;
-
-      const safeTank = tankVolumeL > 0 ? tankVolumeL : 20;
-      const safeDil = dilutionFactor > 0 ? dilutionFactor : 500;
-      const totalStockMl = (safeTank * 1000) / safeDil;
-      const needAMl = totalStockMl * (cur.aPct / 100.0);
-      const needBMl = totalStockMl * (cur.bPct / 100.0);
-
-      // 計算田地面積與總桶數
-      const skipArea = document.getElementById('skip-area-check').checked;
-      if (!skipArea) {
-        const areaVal = parseFloat(document.getElementById('field-area-val').value) || 1;
-        const unit = document.getElementById('field-area-unit').value;
-        let fenAmount = areaVal;
-        if (unit === 'jia') fenAmount = areaVal * 10.0;
-        else if (unit === 'ha') fenAmount = areaVal * 10.31;
-        else if (unit === 'ping') fenAmount = areaVal / 293.4;
-
-        const totalWaterL = fenAmount * 100.0;
-        const exactBuckets = totalWaterL / safeTank;
-        const ceilBuckets = Math.max(1, Math.ceil(exactBuckets - 1e-6));
-
-        document.getElementById('field-total-water-badge').textContent = `全田總需水量：${Math.round(totalWaterL)} L`;
-        document.getElementById('field-bucket-count').textContent = ceilBuckets;
-        document.getElementById('field-bucket-detail').textContent =
-          Math.abs(exactBuckets - Math.round(exactBuckets)) < 0.05
-            ? `（每桶 ${safeTank} L 清水，剛好配滿）`
-            : `（約 ${exactBuckets.toFixed(1)} 桶，進位為 ${ceilBuckets} 桶）`;
-      }
-
-      document.getElementById('tank-summary').textContent =
-        `單桶 ${safeTank} L 清水・稀釋 ${safeDil} 倍（配比 A${cur.aPct} : B${cur.bPct}）`;
-      document.getElementById('total-stock-ml').textContent = totalStockMl.toFixed(1);
-      document.getElementById('need-a-ml').textContent = needAMl.toFixed(1);
-      document.getElementById('need-b-ml').textContent = needBMl.toFixed(1);
-
-      renderCharts(cur);
-    }
-
-    function renderCharts(cur) {
-      const defensePts = [];
-      const growthPts = [];
-      const stabilityPts = [];
-
-      for (let a = 0; a <= 100; a += 5) {
-        const m = evaluateFormula(a);
-        defensePts.push({ x: a, y: m.defense });
-        growthPts.push({ x: a, y: m.growth });
-        stabilityPts.push({ x: a, y: m.stability });
-      }
-
-      const activeDots = [
-        { x: cur.aPct, y: cur.defense },
-        { x: cur.aPct, y: cur.growth },
-        { x: cur.aPct, y: cur.stability }
-      ];
-
-      if (trendChart) {
-        trendChart.data.datasets[0].data = defensePts;
-        trendChart.data.datasets[1].data = growthPts;
-        trendChart.data.datasets[2].data = stabilityPts;
-        trendChart.data.datasets[3].data = activeDots;
-        trendChart.update('none');
-      } else {
-        const ctx1 = document.getElementById('trendChart').getContext('2d');
-        trendChart = new Chart(ctx1, {
-          type: 'line',
-          data: {
-            datasets: [
-              { label: '抗青枯病防禦力 (%)', data: defensePts, borderColor: '#dc2626', borderWidth: 2.5, pointRadius: 0, tension: 0.35 },
-              { label: '植株促生恢復力 (%)', data: growthPts, borderColor: '#166534', borderWidth: 2.5, pointRadius: 0, tension: 0.35 },
-              { label: '藥液懸浮穩定度 (%)', data: stabilityPts, borderColor: '#0284c7', borderDash: [5, 5], borderWidth: 2, pointRadius: 0, tension: 0.35 },
-              { label: '當前選定配比位置', data: activeDots, borderColor: '#0f2e22', backgroundColor: '#f59e0b', borderWidth: 2.5, pointRadius: 6, showLine: false }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              x: { type: 'linear', min: 0, max: 100, title: { display: true, text: 'A 劑（農廢促生液）佔比 (%)' }, ticks: { stepSize: 25, callback: v => `${v}%` } },
-              y: { min: 0, max: 105, title: { display: true, text: '表現指標 (%)' } }
-            },
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
-          }
-        });
-      }
-
-      const radarCurrent = [cur.defense, cur.growth, cur.stability, cur.carbonScore, cur.convenienceScore];
-      const radarBaseline = [25, 80, 88, 62, 65];
-
-      if (radarChart) {
-        radarChart.data.datasets[0].data = radarCurrent;
-        radarChart.data.datasets[0].label = `蟲力蛹現配方 (A${cur.aPct}:B${cur.bPct})`;
-        radarChart.update('none');
-      } else {
-        const ctx2 = document.getElementById('radarChart').getContext('2d');
-        radarChart = new Chart(ctx2, {
-          type: 'radar',
-          data: {
-            labels: ['抗青枯病防禦力', '植株促生恢復力', '藥液懸浮穩定度', '減碳循環效益', '田間操作便利性'],
-            datasets: [
-              {
-                label: `蟲力蛹現配方 (A${cur.aPct}:B${cur.bPct})`,
-                data: radarCurrent,
-                borderColor: '#166534',
-                backgroundColor: 'rgba(22, 101, 52, 0.24)',
-                borderWidth: 2.5,
-                pointBackgroundColor: '#d97706'
-              },
-              {
-                label: '傳統單一化學資材',
-                data: radarBaseline,
-                borderColor: '#94a3b8',
-                backgroundColor: 'rgba(148, 163, 184, 0.12)',
-                borderDash: [4, 4],
-                borderWidth: 1.8
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { r: { min: 0, max: 100, ticks: { stepSize: 20, backdropColor: 'transparent', font: { size: 10 } } } },
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
-          }
-        });
-      }
-    }
-
-    // =========================================================================
-    // 4. 分頁 3：AI 田間葉片影像診斷助手（純淨單一診斷版）
-    // =========================================================================
-    function syncCropsToDiagnosis() {
-      const selectEl = document.getElementById('diag-target-select');
-      const names = [];
-      selectEl.innerHTML = '';
-
-      selectedCrops.forEach(k => {
-        const crop = CROPS_DB[k];
-        if (!crop) return;
-        names.push(crop.name);
-        const opt = document.createElement('option');
-        opt.value = k;
-        opt.textContent = `${crop.icon} ${crop.name}`;
-        selectEl.appendChild(opt);
-      });
-
-      document.getElementById('diag-linked-crops').textContent = names.join('、');
-
-      if (!selectedCrops.has(diagTargetCrop)) {
-        diagTargetCrop = Array.from(selectedCrops)[0];
-      }
-      selectEl.value = diagTargetCrop;
-    }
-
-    function handleRealImageUpload(event) {
+    function handleImageUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = function(e) {
         const img = new Image();
-        img.onload = function () {
-          showDiagLoading();
-          setTimeout(() => {
-            const canvas = document.getElementById('diag-preview-canvas');
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-            let yellowPixels = 0;
-            let brownGrayPixels = 0;
-            const totalPixels = imgData.length / 4;
-
-            for (let i = 0; i < imgData.length; i += 4) {
-              const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
-              if (r > 150 && g > 140 && b < 100) yellowPixels++;
-              else if (r > 90 && g > 70 && b < 90 && Math.abs(r - g) < 35) brownGrayPixels++;
-            }
-
-            const yellowRatio = yellowPixels / totalPixels;
-            const brownRatio = brownGrayPixels / totalPixels;
-            const { temp } = getActiveWeatherValues();
-
-            if (brownRatio > 0.18 || (temp >= 31 && brownRatio > 0.10)) {
-              renderDiagnosisResult(
-                'wilt',
-                `實拍影像分析：偵測到 ${(brownRatio * 100).toFixed(1)}% 褐變/灰綠萎凋特徵，結合當前 ${temp}°C 微氣候判定為青枯病高風險。`
-              );
-            } else if (yellowRatio > 0.16) {
-              renderDiagnosisResult(
-                'nitrogen',
-                `實拍影像分析：偵測到 ${(yellowRatio * 100).toFixed(1)}% 葉綠素衰退黃化區域，判定為根系吸肥受阻或氮素不足。`
-              );
-            } else {
-              renderDiagnosisResult(
-                'heat',
-                `實拍影像分析：葉片主體仍具綠度，結合環境參數建議進行預防性抗逆境與雙效平衡養護。`
-              );
-            }
-          }, 1000);
+        img.onload = function() {
+          const preview = document.getElementById('previewImg');
+          preview.src = e.target.result;
+          preview.classList.remove('hidden');
+          document.getElementById('sampleGraphic').classList.add('hidden');
+          analyzeLeafImage(img);
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function runSampleDiagnosis(type) {
-      showDiagLoading();
-      setTimeout(() => {
-        const canvas = document.getElementById('diag-preview-canvas');
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function analyzeLeafImage(img) {
+      const canvas = document.getElementById('analysisCanvas');
+      const ctx = canvas.getContext('2d');
+      // 縮放至 160x160 進行快速且精細的像素與梯度運算
+      const size = 160;
+      canvas.width = size;
+      canvas.height = size;
+      ctx.drawImage(img, 0, 0, size, size);
 
-        ctx.fillStyle = type === 'wilt' ? '#fef2f2' : (type === 'nitrogen' ? '#ecfdf5' : '#fffbeb');
-        ctx.fillRect(0, 0, 140, 140);
+      const imgData = ctx.getImageData(0, 0, size, size).data;
+      const totalPixels = size * size;
 
-        ctx.beginPath();
-        ctx.ellipse(70, 70, 44, 25, -Math.PI / 5, 0, 2 * Math.PI);
-        ctx.fillStyle = type === 'wilt' ? '#78716c' : (type === 'nitrogen' ? '#eab308' : '#16a34a');
-        ctx.fill();
+      let plantTonePixels = 0;      // 符合植物葉綠素/黃化/褐變光譜的像素
+      let healthyGreenPixels = 0;   // 健康綠色葉綠素像素
+      let yellowChlorosisPixels = 0;// 缺氮/萎凋黃化像素
+      let brownNecrosisPixels = 0;  // 褐變/病斑像素
+      let centerPlantPixels = 0;    // 中央九宮格核心區植物像素
+      let centerTotalPixels = 0;
 
-        ctx.beginPath();
-        ctx.moveTo(35, 95);
-        ctx.lineTo(105, 45);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
+      const lumMatrix = new Float32Array(totalPixels);
+      const isPlantMask = new Uint8Array(totalPixels);
 
-        const note = type === 'wilt'
-          ? '範本特徵：下位葉出現不對稱失水萎凋，維管束輸水功能受阻。'
-          : (type === 'nitrogen'
-            ? '範本特徵：老葉均勻轉淡黃色，無明顯水浸狀病斑，屬營養缺乏徵兆。'
-            : '範本特徵：葉緣微幅向上捲曲，花柄易因高溫離層脫落。');
-        renderDiagnosisResult(type, note);
-      }, 850);
-    }
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const idx = y * size + x;
+          const p = idx * 4;
+          const r = imgData[p], g = imgData[p + 1], b = imgData[p + 2];
+          const { h, s, v } = rgbToHsv(r, g, b);
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lumMatrix[idx] = lum;
 
-    function showDiagLoading() {
-      document.getElementById('diag-placeholder').classList.add('hidden');
-      document.getElementById('diag-output').classList.add('hidden');
-      document.getElementById('diag-loading').classList.remove('hidden');
-    }
+          // 超綠指數 Excess Green (ExG = 2G - R - B)
+          const exG = 2 * g - r - b;
 
-    function renderDiagnosisResult(type, featureNote) {
-      document.getElementById('diag-loading').classList.add('hidden');
-      document.getElementById('diag-output').classList.remove('hidden');
+          // 排除過暗陰影、純白反光與極低飽和度的灰階背景
+          const validColor = s > 0.14 && v > 0.12 && v < 0.96;
 
-      const cropObj = CROPS_DB[diagTargetCrop] || CROPS_DB.tomato_large;
-      const cropName = cropObj.name;
-      document.getElementById('diag-crop-tag').textContent = `診斷作物：${cropName}`;
-      document.getElementById('diag-feature-note').textContent = featureNote;
+          // 1. 植物健康綠光譜 (Hue 62°~158°, 且具備合理 ExG)
+          const isGreenLeaf = validColor && h >= 62 && h <= 158 && exG > 12;
+          // 2. 葉片黃化光譜 (Hue 36°~62°)
+          const isYellowLeaf = validColor && h >= 36 && h < 62 && s > 0.22;
+          // 3. 葉片褐變/萎凋枯斑光譜 (Hue 12°~36°, 中低明度)
+          const isBrownLeaf = validColor && h >= 12 && h < 36 && v >= 0.14 && v <= 0.68;
 
-      const badge = document.getElementById('diag-risk-badge');
-      const title = document.getElementById('diag-title');
-      const advice = document.getElementById('diag-advice');
-      const rxText = document.getElementById('diag-rx-text');
+          if (isGreenLeaf || isYellowLeaf || isBrownLeaf) {
+            plantTonePixels++;
+            isPlantMask[idx] = 1;
+            if (isGreenLeaf) healthyGreenPixels++;
+            else if (isYellowLeaf) yellowChlorosisPixels++;
+            else if (isBrownLeaf) brownNecrosisPixels++;
+          }
 
-      if (type === 'wilt') {
-        diagRecommendedMode = 'defense';
-        diagRecommendedDilution = 500;
-        badge.className = 'text-xs font-black px-3 py-0.5 rounded-full bg-red-600 text-white';
-        badge.textContent = '🔴 高風險病害預警';
-        title.textContent = `${cropName}疑似初期細菌性青枯病前兆`;
-        advice.textContent = `針對${cropName}維管束病害高風險，建議立即將重度萎凋病株移除，並對相鄰健康植株進行「根部灌注」。提高 B 劑黑水虻蛹殼幾丁寡糖比例（75%），誘導系統性抗病防禦屏障。`;
-        rxText.textContent = 'A25 : B75（稀釋 500 倍根部灌注）';
-      } else if (type === 'nitrogen') {
-        diagRecommendedMode = 'growth';
-        diagRecommendedDilution = 1000;
-        badge.className = 'text-xs font-black px-3 py-0.5 rounded-full bg-agri-primary text-white';
-        badge.textContent = '🟢 營養缺乏・促生調理';
-        title.textContent = `${cropName}根系吸肥受阻 / 氮素營養不足`;
-        advice.textContent = `${cropName}目前無明顯土傳病害擴散跡象，主因為連作或根圈活性下降導致養分吸收不足。建議使用高比例 A 劑農廢游離胺基酸（75%）進行葉面快速補充，恢復葉綠素合成。`;
-        rxText.textContent = 'A75 : B25（稀釋 1,000 倍葉面噴施）';
+          // 統計中央區域 (x, y 介於 25% ~ 75%)
+          if (x >= size * 0.25 && x <= size * 0.75 && y >= size * 0.25 && y <= size * 0.75) {
+            centerTotalPixels++;
+            if (isPlantMask[idx]) centerPlantPixels++;
+          }
+        }
+      }
+
+      // 計算植物區域內的「葉脈邊緣梯度 (Sobel 近似局部明暗對比)」與色階變異
+      let edgeSum = 0;
+      let maskedCount = 0;
+      for (let y = 1; y < size - 1; y++) {
+        for (let x = 1; x < size - 1; x++) {
+          const idx = y * size + x;
+          if (isPlantMask[idx]) {
+            const gx = Math.abs(lumMatrix[idx + 1] - lumMatrix[idx - 1]);
+            const gy = Math.abs(lumMatrix[idx + size] - lumMatrix[idx - size]);
+            edgeSum += (gx + gy);
+            maskedCount++;
+          }
+        }
+      }
+
+      const plantRatio = (plantTonePixels / totalPixels) * 100;
+      const centerPlantRatio = (centerPlantPixels / centerTotalPixels) * 100;
+      const avgEdgeGradient = maskedCount > 0 ? (edgeSum / maskedCount) : 0;
+
+      const warnCard = document.getElementById('diagWarningCard');
+      const presCard = document.getElementById('diagPrescriptionCard');
+      const statusBadge = document.getElementById('diagStatusBadge');
+      const titleEl = document.getElementById('diagTitle');
+      const metricsEl = document.getElementById('diagMetrics');
+
+      // 防呆關卡 1：非植物光譜比例過低（例如生活照、室內物品、人像）
+      if (plantRatio < 14 || centerPlantRatio < 15) {
+        warnCard.classList.remove('hidden');
+        presCard.classList.add('hidden');
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
+        statusBadge.textContent = '🚫 影像檢核未通過（非植物畫面）';
+        titleEl.textContent = '未偵測到有效作物葉片特徵';
+        metricsEl.textContent = `光譜分析：植物葉綠素/病徵色域僅佔 ${plantRatio.toFixed(1)}%（門檻需 ≥ 14%），中央對焦區覆蓋率 ${centerPlantRatio.toFixed(1)}%。`;
+        document.getElementById('diagWarningReason').textContent =
+          '系統偵測畫面主要為非植物背景、室內物品或人像，已自動攔截並拒絕產生農學處方，避免田間誤判。';
+        return;
+      }
+
+      // 防呆關卡 2：整片均勻純色物體（例如綠色色紙、單色塑膠袋、純色背景圖）
+      if (avgEdgeGradient < 6.8) {
+        warnCard.classList.remove('hidden');
+        presCard.classList.add('hidden');
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
+        statusBadge.textContent = '🚫 影像檢核未通過（疑似純色色紙／無葉脈紋理）';
+        titleEl.textContent = '偵測為單一均勻色塊，缺乏自然葉脈紋理';
+        metricsEl.textContent = `紋理梯度指數：${avgEdgeGradient.toFixed(2)}（自然葉片葉脈與細胞反光梯度需 ≥ 6.80）。`;
+        document.getElementById('diagWarningReason').textContent =
+          '雖然畫面包含綠色或黃色色域，但局部明暗梯度過低（色階極度均勻），符合綠色色紙、純色牆面或人造塑膠材質特徵，不符合真實植物葉片之葉脈結構。';
+        return;
+      }
+
+      // 通過真實葉片檢核，計算病徵佔比
+      warnCard.classList.add('hidden');
+      presCard.classList.remove('hidden');
+
+      const yellowShare = (yellowChlorosisPixels / plantTonePixels) * 100;
+      const brownShare = (brownNecrosisPixels / plantTonePixels) * 100;
+      const greenShare = (healthyGreenPixels / plantTonePixels) * 100;
+      const cropName = document.getElementById('diagCropTag').textContent.replace('目標作物：', '');
+
+      metricsEl.textContent =
+        `✅ 通過自然葉片紋理檢核（梯度指數 ${avgEdgeGradient.toFixed(1)}）｜健康綠度 ${greenShare.toFixed(1)}%・黃化指數 ${yellowShare.toFixed(1)}%・褐變斑點 ${brownShare.toFixed(1)}%`;
+
+      if (brownShare >= 18) {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
+        statusBadge.textContent = '🚨 高度疑似維管束病害／褐變逆境';
+        titleEl.textContent = `${cropName}葉片出現明顯褐變與萎凋徵兆`;
+        document.getElementById('diagAdviceText').textContent =
+          `影像偵測褐變比例偏高（${brownShare.toFixed(1)}%），結合當前田間高溫高濕環境，需高度警戒青枯病菌侵染或嚴重熱灼傷。建議立即提升 B 劑（黑水虻幾丁寡糖）比例進行根圈灌注與全株防護，誘導植物防禦酵素活化。`;
+        diagRecommendation = { ratio: '25:75', dilution: '300' };
+        document.getElementById('diagFormulaText').textContent = 'A25 : B75（稀釋 300 倍根圈灌注＋葉噴）';
+      } else if (yellowShare >= 24) {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        statusBadge.textContent = '⚠️ 葉綠素流失／根系營養吸收受阻';
+        titleEl.textContent = `${cropName}出現明顯黃化與光合效率衰退`;
+        document.getElementById('diagAdviceText').textContent =
+          `影像偵測黃化像素佔比達 ${yellowShare.toFixed(1)}%，顯示逆境下根系養分輸送受阻或葉綠素加速降解。建議提高 A 劑（農廢發酵游離胺基酸）比例，快速補充小分子胜肽與氮源，恢復葉片轉綠與光合能力。`;
+        diagRecommendation = { ratio: '75:25', dilution: '500' };
+        document.getElementById('diagFormulaText').textContent = 'A75 : B25（稀釋 500 倍葉面快速補給）';
       } else {
-        diagRecommendedMode = 'balanced';
-        diagRecommendedDilution = 500;
-        badge.className = 'text-xs font-black px-3 py-0.5 rounded-full bg-amber-500 text-white';
-        badge.textContent = '🟡 熱緊迫與生理調適';
-        title.textContent = `${cropName}高溫熱緊迫與著果不穩調適`;
-        advice.textContent = `高溫導致${cropName}蒸散過快與花器授粉受阻。建議採用 A50:B50 雙效平衡配方（稀釋 500 倍於傍晚涼爽時段噴施），以胺基酸緩解熱休克並兼顧幾丁寡糖防禦。`;
-        rxText.textContent = 'A50 : B50（稀釋 500 倍葉面＋根圈噴施）';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800';
+        statusBadge.textContent = '🌤️ 葉片主體具綠度・建議預防性熱緊迫調適';
+        titleEl.textContent = `${cropName}高溫熱緊迫與著果不穩調適`;
+        document.getElementById('diagAdviceText').textContent =
+          `葉片主體仍具良好葉綠素綠度（${greenShare.toFixed(1)}%），尚未出現嚴重病斑，但結合近期高溫預警，建議採用 A50:B50 雙效平衡配方進行前置預防噴施，緩解熱休克並兼顧幾丁寡糖防禦。`;
+        diagRecommendation = { ratio: '50:50', dilution: '500' };
+        document.getElementById('diagFormulaText').textContent = 'A50 : B50（稀釋 500 倍葉面＋根圈噴施）';
       }
     }
 
-    function applyDiagPrescription() {
-      activateMode(diagRecommendedMode);
-      setDilution(diagRecommendedDilution, true);
+    // 載入典型田間體驗範本
+    function loadSampleCase(type) {
+      document.getElementById('previewImg').classList.add('hidden');
+      const graphic = document.getElementById('sampleGraphic');
+      graphic.classList.remove('hidden');
+
+      document.getElementById('diagWarningCard').classList.add('hidden');
+      document.getElementById('diagPrescriptionCard').classList.remove('hidden');
+
+      const statusBadge = document.getElementById('diagStatusBadge');
+      const titleEl = document.getElementById('diagTitle');
+      const metricsEl = document.getElementById('diagMetrics');
+      const adviceEl = document.getElementById('diagAdviceText');
+      const formulaEl = document.getElementById('diagFormulaText');
+      const cropName = document.getElementById('diagCropTag').textContent.replace('目標作物：', '');
+
+      if (type === 'wilt') {
+        graphic.innerHTML = '<div class="text-4xl mb-1">🥀</div><div class="text-xs font-bold text-red-700">範本 A：青枯病早期徵兆</div>';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
+        statusBadge.textContent = '🚨 高風險病害預警（青枯病菌侵染徵兆）';
+        titleEl.textContent = `${cropName}下位葉單側萎凋伴隨維管束褐變風險`;
+        metricsEl.textContent = '範本光譜指標：褐變指數 26.4%・葉片膨壓下降・結合高溫高濕環境判定';
+        adviceEl.textContent = '下位葉出現單側失水萎凋為青枯病菌侵入維管束之典型前兆。建議立即隔離病株並以 A25:B75 高濃度幾丁寡糖配方進行全區根圈灌注，誘導幾丁質酶活性並抑制病原菌擴散。';
+        diagRecommendation = { ratio: '25:75', dilution: '300' };
+        formulaEl.textContent = 'A25 : B75（稀釋 300 倍根圈灌注＋葉噴）';
+      } else if (type === 'nitrogen') {
+        graphic.innerHTML = '<div class="text-4xl mb-1">🍂</div><div class="text-xs font-bold text-amber-700">範本 B：豪雨後根系受損黃化</div>';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        statusBadge.textContent = '⚠️ 營養吸收障礙（豪雨淹水後老葉黃化）';
+        titleEl.textContent = `${cropName}老葉均勻淡黃、根系吸肥力衰退`;
+        metricsEl.textContent = '範本光譜指標：黃化指數 34.8%・葉綠素濃度下降・伴隨強降雨後根圈缺氧';
+        adviceEl.textContent = '豪雨過後土壤含水過高導致根毛受損、氮素與微量元素吸收受阻。建議採用 A75:B25 高胺基酸促生配方稀釋 500 倍葉面噴施，繞過受損根系直接補充小分子胜肽與游離胺基酸。';
+        diagRecommendation = { ratio: '75:25', dilution: '500' };
+        formulaEl.textContent = 'A75 : B25（稀釋 500 倍葉面營養急救）';
+      } else {
+        graphic.innerHTML = '<div class="text-4xl mb-1">🔥</div><div class="text-xs font-bold text-orange-700">範本 C：極端高溫熱緊迫</div>';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800';
+        statusBadge.textContent = '🔥 熱緊迫與生理調適（高溫落花預防）';
+        titleEl.textContent = `${cropName}高溫熱緊迫與著果不穩調適`;
+        metricsEl.textContent = '範本光譜指標：健康綠度 78.2%・葉緣微捲・結合 35°C 以上熱浪預警';
+        adviceEl.textContent = '連日高溫導致蒸散過快與花粉授粉受阻。建議採用 A50:B50 雙效平衡配方（稀釋 500 倍於傍晚涼爽時段噴施），以胺基酸緩解熱休克並兼顧幾丁寡糖防禦。';
+        diagRecommendation = { ratio: '50:50', dilution: '500' };
+        formulaEl.textContent = 'A50 : B50（稀釋 500 倍葉面＋根圈噴施）';
+      }
+    }
+
+    function applyDiagToCalculator() {
+      document.getElementById('calcRatio').value = diagRecommendation.ratio;
+      document.getElementById('calcDilution').value = diagRecommendation.dilution;
+      calculateTanks();
       switchTab(2);
     }
 
-    // =========================================================================
-    // 5. 初始化啟動
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      renderSelectedCropChips();
-      setGrowthStage('flowering');
-      setWiltHistory(false);
-      onRegionChange('default_tw');
-      activateMode('balanced');
-      setTankVolume(20);
-      syncCropsToDiagnosis();
-    });
+    // 初始化預設計算
+    runRiskAssessment();
+    calculateTanks();
   </script>
 </body>
 </html>
+"""
 
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Generated index.html successfully.")
