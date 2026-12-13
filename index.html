@@ -331,32 +331,36 @@ html_content = """<!DOCTYPE html>
             <input type="file" id="leafUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
           </label>
 
-          <!-- 田間補充觀察選項（提升病理辨識準確度） -->
+          <!-- 田間補充觀察選項（含「無 / 健康葉片觀察」預設） -->
           <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-3">
             <div>
-              <span class="text-xs font-bold text-gray-700 block mb-1.5">主要發生部位（輔助鑑別病害與缺素）：</span>
+              <span class="text-xs font-bold text-gray-700 block mb-1.5">主要異常發生部位（若僅檢視正常健康葉片請選「無」）：</span>
               <div class="grid grid-cols-2 gap-1.5 text-xs">
+                <label class="flex items-center gap-1.5 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500 col-span-2">
+                  <input type="radio" name="symptomPos" value="none" checked onchange="onSymptomPosChange()" class="accent-emerald-700" />
+                  <span class="font-bold text-emerald-950">無（僅檢視葉片生理健康度／無明顯異常）</span>
+                </label>
                 <label class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500">
-                  <input type="radio" name="symptomPos" value="lower_wilting" checked onchange="reRunCurrentImage()" class="accent-emerald-700" />
+                  <input type="radio" name="symptomPos" value="lower_wilting" onchange="onSymptomPosChange()" class="accent-emerald-700" />
                   <span>下位老葉／單側下垂</span>
                 </label>
                 <label class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500">
-                  <input type="radio" name="symptomPos" value="top_curl" onchange="reRunCurrentImage()" class="accent-emerald-700" />
+                  <input type="radio" name="symptomPos" value="top_curl" onchange="onSymptomPosChange()" class="accent-emerald-700" />
                   <span>頂端新葉捲曲皺縮</span>
                 </label>
                 <label class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500">
-                  <input type="radio" name="symptomPos" value="stem_base" onchange="reRunCurrentImage()" class="accent-emerald-700" />
+                  <input type="radio" name="symptomPos" value="stem_base" onchange="onSymptomPosChange()" class="accent-emerald-700" />
                   <span>莖基部／葉柄褐變</span>
                 </label>
                 <label class="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-emerald-500">
-                  <input type="radio" name="symptomPos" value="whole_leaf" onchange="reRunCurrentImage()" class="accent-emerald-700" />
+                  <input type="radio" name="symptomPos" value="whole_leaf" onchange="onSymptomPosChange()" class="accent-emerald-700" />
                   <span>全株葉面斑點或黃化</span>
                 </label>
               </div>
             </div>
 
-            <label class="flex items-start gap-2 cursor-pointer pt-1 border-t border-gray-200">
-              <input type="checkbox" id="notRecoverEvening" checked onchange="reRunCurrentImage()" class="mt-0.5 accent-red-600 w-4 h-4" />
+            <label id="eveningRecoverWrapper" class="flex items-start gap-2 cursor-pointer pt-2 border-t border-gray-200 opacity-60 transition">
+              <input type="checkbox" id="notRecoverEvening" onchange="reRunCurrentImage()" class="mt-0.5 accent-red-600 w-4 h-4" />
               <span class="text-xs text-gray-700 font-medium">
                 <strong>傍晚降溫或澆水後仍無法恢復挺立</strong>（勾選代表維管束阻塞風險高，非單純午間曬昏）
               </span>
@@ -418,7 +422,7 @@ html_content = """<!DOCTYPE html>
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-gray-200">
                 <div>
                   <span class="text-xs text-gray-500 block">AI 推薦調配處方</span>
-                  <strong id="diagFormulaText" class="text-base font-black text-emerald-900">A50 : B50（稀釋 500 倍）</strong>
+                  <strong id="diagFormulaText" class="text-base font-black text-emerald-900">A50 : B50（稀釋 800 倍）</strong>
                 </div>
                 <button id="diagApplyBtn" onclick="applyDiagToCalculator()" class="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition">
                   一鍵套用此處方至田間配製計算 →
@@ -454,7 +458,7 @@ html_content = """<!DOCTYPE html>
   <script>
     // 全域狀態管理
     let currentRecommendation = { ratio: '25:75', dilution: '500' };
-    let diagRecommendation = { ratio: '50:50', dilution: '500' };
+    let diagRecommendation = { ratio: '50:50', dilution: '800' };
     let lastUploadedImage = null;
 
     // 分頁切換
@@ -614,6 +618,19 @@ html_content = """<!DOCTYPE html>
     }
 
     // ==================== 分頁三：三維病害辨識＋病變熱區視覺標註 ====================
+    function onSymptomPosChange() {
+      const symptomPos = document.querySelector('input[name="symptomPos"]:checked').value;
+      const wrapper = document.getElementById('eveningRecoverWrapper');
+      const cb = document.getElementById('notRecoverEvening');
+      if (symptomPos === 'none') {
+        cb.checked = false;
+        wrapper.classList.add('opacity-60');
+      } else {
+        wrapper.classList.remove('opacity-60');
+      }
+      reRunCurrentImage();
+    }
+
     function rgbToHsv(r, g, b) {
       r /= 255; g /= 255; b /= 255;
       const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -664,7 +681,6 @@ html_content = """<!DOCTYPE html>
       canvas.height = size;
       ctx.drawImage(img, 0, 0, size, size);
 
-      // 繪製顯示用 Canvas（含原圖與後續異常熱區框）
       const overlay = document.getElementById('overlayCanvas');
       const oCtx = overlay.getContext('2d');
       overlay.width = 240;
@@ -678,10 +694,10 @@ html_content = """<!DOCTYPE html>
       let healthyGreenPixels = 0;
       let yellowChlorosisPixels = 0;
       let brownNecrosisPixels = 0;
-      let powderyMildewPixels = 0; // 白粉／灰黴高亮度低飽和異常
+      let powderyMildewPixels = 0;
       let centerPlantPixels = 0;
       let centerTotalPixels = 0;
-      let stemAxisDarkPixels = 0;  // 莖基部局部暗褐條斑
+      let stemAxisDarkPixels = 0;
 
       const lumMatrix = new Float32Array(totalPixels);
       const isPlantMask = new Uint8Array(totalPixels);
@@ -720,7 +736,6 @@ html_content = """<!DOCTYPE html>
             }
           }
 
-          // 偵測白粉病特徵（偏綠白的高亮度低飽和覆蓋物，且周圍有植物色域）
           if (s <= 0.16 && v >= 0.72 && v <= 0.95 && g >= r - 5 && g >= b - 5) {
             powderyMildewPixels++;
           }
@@ -732,10 +747,9 @@ html_content = """<!DOCTYPE html>
         }
       }
 
-      // 計算葉脈與皺縮邊緣梯度 (Sobel 局部明暗變化)
       let edgeSum = 0;
       let maskedCount = 0;
-      let highCurlPixels = 0; // 失水捲曲皺縮的高頻陰影像素
+      let highCurlPixels = 0;
 
       for (let y = 1; y < size - 1; y++) {
         for (let x = 1; x < size - 1; x++) {
@@ -764,7 +778,7 @@ html_content = """<!DOCTYPE html>
       const titleEl = document.getElementById('diagTitle');
       const metricsEl = document.getElementById('diagMetrics');
 
-      // 防呆關卡：直接顯示「未偵測到有效作物葉片特徵」，不顯示技術百分比細節
+      // 防呆關卡：直接顯示「未偵測到有效作物葉片特徵」
       if (plantRatio < 14 || centerPlantRatio < 15 || avgEdgeGradient < 6.8) {
         warnCard.classList.remove('hidden');
         presCard.classList.add('hidden');
@@ -779,7 +793,12 @@ html_content = """<!DOCTYPE html>
         return;
       }
 
-      // 繪製病變／皺縮熱區網格標註於預覽圖上 (6x6 區塊掃描)
+      const symptomPos = document.querySelector('input[name="symptomPos"]:checked').value;
+      const notRecover = document.getElementById('notRecoverEvening').checked;
+      const hasWiltHistory = document.getElementById('wiltHistory').checked;
+      const cropName = document.getElementById('diagCropTag').textContent.replace('目標作物：', '');
+
+      // 繪製異常熱區框線（僅在有明顯病斑或選擇異常部位時標註）
       const gridN = 6;
       const cellW = size / gridN;
       const scaleF = 240 / size;
@@ -795,7 +814,7 @@ html_content = """<!DOCTYPE html>
               cellTotal++;
             }
           }
-          if (brownCnt / cellTotal > 0.16 || curlCnt / cellTotal > 0.28) {
+          if (brownCnt / cellTotal > 0.16 || (symptomPos !== 'none' && curlCnt / cellTotal > 0.30)) {
             oCtx.strokeStyle = 'rgba(239, 68, 68, 0.9)';
             oCtx.lineWidth = 2;
             oCtx.strokeRect(gx * cellW * scaleF + 2, gy * cellW * scaleF + 2, cellW * scaleF - 4, cellW * scaleF - 4);
@@ -807,7 +826,6 @@ html_content = """<!DOCTYPE html>
         }
       }
 
-      // 通過真實葉片檢核，執行三維綜合病理推論
       warnCard.classList.add('hidden');
       presCard.classList.remove('hidden');
 
@@ -818,16 +836,11 @@ html_content = """<!DOCTYPE html>
       const stemDarkShare = (stemAxisDarkPixels / plantTonePixels) * 100;
       const mildewShare = (powderyMildewPixels / totalPixels) * 100;
 
-      const symptomPos = document.querySelector('input[name="symptomPos"]:checked').value;
-      const notRecover = document.getElementById('notRecoverEvening').checked;
-      const hasWiltHistory = document.getElementById('wiltHistory').checked;
-      const cropName = document.getElementById('diagCropTag').textContent.replace('目標作物：', '');
-
-      // 判定青枯病「綠色萎凋」綜合指標（葉片失水皺縮高梯度 + 莖基暗斑 + 傍晚不恢復 + 發病部位）
+      // 判定青枯病「綠色萎凋」綜合指標
       const isGreenWilting =
-        (avgEdgeGradient >= 50 && curlShare >= 22) ||
+        (symptomPos !== 'none' && avgEdgeGradient >= 50 && curlShare >= 22) ||
         (stemDarkShare >= 2.0 && (symptomPos === 'lower_wilting' || symptomPos === 'stem_base')) ||
-        (notRecover && (symptomPos === 'lower_wilting' || symptomPos === 'stem_base') && avgEdgeGradient >= 42);
+        (notRecover && (symptomPos === 'lower_wilting' || symptomPos === 'stem_base') && avgEdgeGradient >= 40);
 
       if (brownShare >= 16 || isGreenWilting) {
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
@@ -866,14 +879,15 @@ html_content = """<!DOCTYPE html>
         diagRecommendation = { ratio: '50:50', dilution: '500' };
         document.getElementById('diagFormulaText').textContent = 'A50 : B50（稀釋 500 倍傍晚葉面噴施）';
       } else {
+        // 當選擇「無」且影像本身綠度正常、無明顯病斑時，給出健康植株評估與日常保養建議
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
-        statusBadge.textContent = '🌤️ 葉片生理狀態穩定・建議預防性抗逆養護';
-        titleEl.textContent = `${cropName}高溫熱緊迫與著果不穩調適`;
+        statusBadge.textContent = '✅ 葉片健康狀態良好・葉綠素充足';
+        titleEl.textContent = `${cropName}目前生長勢正常，無明顯病害徵兆`;
         metricsEl.textContent = `光譜分析：健康綠度 ${greenShare.toFixed(1)}%・黃化 ${yellowShare.toFixed(1)}%・褐變 ${brownShare.toFixed(1)}%。`;
         document.getElementById('diagAdviceText').textContent =
-          `葉片主體仍具良好葉綠素綠度，尚未出現嚴重維管束阻塞或病斑。結合近期高溫預警，建議採用 A50:B50 雙效平衡配方進行前置預防噴施，緩解熱休克並兼顧幾丁寡糖防禦。`;
-        diagRecommendation = { ratio: '50:50', dilution: '500' };
-        document.getElementById('diagFormulaText').textContent = 'A50 : B50（稀釋 500 倍葉面＋根圈噴施）';
+          `目前葉片色澤飽滿、葉脈與膨壓狀態正常。若近期無極端氣象警報，維持常規田間水分管理即可；亦可每 10–14 天以 A50:B50 黃金平衡配方稀釋 800 倍進行日常基礎養護，提前儲備抗逆境免疫力。`;
+        diagRecommendation = { ratio: '50:50', dilution: '800' };
+        document.getElementById('diagFormulaText').textContent = 'A50 : B50（稀釋 800 倍日常預防保養）';
       }
     }
 
@@ -939,7 +953,7 @@ html_content = """<!DOCTYPE html>
 </html>
 """
 
-with open("index.html", "w", encoding="utf-8") as f:
+with open("index_v3.html", "w", encoding="utf-8") as f:
     f.write(html_content)
 
-print("Updated index.html successfully.")
+print("Generated index_v3.html successfully.")
