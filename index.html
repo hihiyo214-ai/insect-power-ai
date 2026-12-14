@@ -313,14 +313,14 @@ html_content = """<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 分頁三：AI 葉片影像診斷（冠層覆蓋率＋捲縮折痕雙重判別＋快篩警語） ==================== -->
+    <!-- ==================== 分頁三：AI 葉片影像診斷（雙層架構＋ROI取景框＋獨立作物選擇器＋快篩警語） ==================== -->
     <section id="panel-tab3" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- 左側：上傳照片、補充特徵與體驗範本 -->
         <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
           <div class="border-b pb-3">
             <h2 class="font-bold text-lg text-emerald-900">📷 步驟一：上傳葉片照片與現場觀察</h2>
-            <p class="text-xs text-gray-500 mt-0.5">冠層覆蓋率 × 葉片皺縮折痕 × 葉綠素光譜多維判別</p>
+            <p class="text-xs text-gray-500 mt-0.5">影像形態優先偵測 × 田間病徵加權，支援正常葉片與病株判讀</p>
           </div>
 
           <!-- 上傳區（含對準取景框提示） -->
@@ -412,7 +412,7 @@ html_content = """<!DOCTYPE html>
                     ✅ 系統就緒・可上傳實拍或點選範本
                   </span>
 
-                  <!-- 獨立可切換目標作物下拉選單 -->
+                  <!-- 獨立可切換目標作物下拉選單（含通用茄科作物退路） -->
                   <label class="inline-flex items-center gap-1 bg-gray-100 hover:bg-gray-200/80 border border-gray-200 rounded-full px-2.5 py-0.5 text-xs font-medium text-gray-800 transition">
                     <span class="text-gray-500">作物：</span>
                     <select id="diagCropSelect" onchange="onDiagCropChange()" class="bg-transparent font-bold text-emerald-900 outline-none cursor-pointer">
@@ -440,7 +440,7 @@ html_content = """<!DOCTYPE html>
                   請上傳田間葉片照片進行多維度病害快篩
                 </h3>
                 <p id="diagMetrics" class="text-xs text-gray-500 leading-relaxed">
-                  自動聚焦中央取景區，結合冠層覆蓋率、葉片皺縮折痕與葉綠素光譜進行雙重交叉判別。
+                  自動聚焦中央取景區，獨立偵測葉片皺縮邊緣密度、葉綠素光譜飽和度與維管束褐變指標，不受背景干擾。
                 </p>
               </div>
             </div>
@@ -498,7 +498,7 @@ html_content = """<!DOCTYPE html>
               </div>
             </div>
 
-            <!-- 植物病理學專業定位與初步快篩警語（置於結果卡片緊鄰下方，視覺最清晰） -->
+            <!-- 植物病理學專業定位與初步快篩警語 -->
             <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
               <span class="text-sm mt-0.5 flex-shrink-0">🛡️</span>
               <div>
@@ -719,7 +719,7 @@ html_content = """<!DOCTYPE html>
       document.getElementById('totalB').textContent = `${Math.round(totalBMl)} mL`;
     }
 
-    // ==================== 分頁三：冠層覆蓋率 × 捲縮折痕雙重判別 AI 葉片影像快篩 ====================
+    // ==================== 分頁三：舊版高靈敏度形態判別核心 ＋ 專業快篩警語 ====================
     function onSymptomPosChange() {
       forceDiseaseOverride = false;
       const symptomPos = document.querySelector('input[name="symptomPos"]:checked').value;
@@ -819,7 +819,7 @@ html_content = """<!DOCTYPE html>
       const roiStart = Math.floor(size * 0.12);
       const roiEnd = Math.floor(size * 0.88);
       const scaleF = 240 / size;
-      oCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      oCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
       oCtx.setLineDash([4, 3]);
       oCtx.lineWidth = 1.5;
       oCtx.strokeRect(roiStart * scaleF, roiStart * scaleF, (roiEnd - roiStart) * scaleF, (roiEnd - roiStart) * scaleF);
@@ -833,7 +833,6 @@ html_content = """<!DOCTYPE html>
       let healthyGreenPixels = 0;
       let yellowChlorosisPixels = 0;
       let brownNecrosisPixels = 0;
-      let redFruitPixels = 0;
       let powderyMildewPixels = 0;
       let centerCorePlantPixels = 0;
       let centerCoreTotalPixels = 0;
@@ -856,29 +855,23 @@ html_content = """<!DOCTYPE html>
             const exG = 2 * g - r - b;
             const validColor = s > 0.13 && v > 0.09 && v < 0.96;
 
-            // 排除紅熟辣椒／番茄果實
-            const isRedFruit = s > 0.45 && v > 0.28 && (h <= 14 || h >= 342) && r > g * 1.45;
-            if (isRedFruit) {
-              redFruitPixels++;
-            } else {
-              const isGreenLeaf = validColor && h >= 62 && h <= 160 && exG > 8;
-              const isYellowLeaf = validColor && h >= 36 && h < 62 && s > 0.22;
-              const isBrownLeaf = validColor && h >= 14 && h < 36 && s > 0.28 && v >= 0.10 && v <= 0.56 && r > g * 1.15;
+            const isGreenLeaf = validColor && h >= 62 && h <= 160 && exG > 8;
+            const isYellowLeaf = validColor && h >= 36 && h < 62 && s > 0.22;
+            const isBrownLeaf = validColor && h >= 10 && h < 36 && v >= 0.09 && v <= 0.62;
 
-              if (isGreenLeaf || isYellowLeaf || isBrownLeaf) {
-                plantTonePixels++;
-                isPlantMask[idx] = 1;
-                if (isGreenLeaf) {
-                  healthyGreenPixels++;
-                } else if (isYellowLeaf) {
-                  yellowChlorosisPixels++;
-                  anomalyType[idx] = 1;
-                } else if (isBrownLeaf) {
-                  brownNecrosisPixels++;
-                  anomalyType[idx] = 2;
-                  if (x >= size * 0.35 && x <= size * 0.65) {
-                    stemAxisDarkPixels++;
-                  }
+            if (isGreenLeaf || isYellowLeaf || isBrownLeaf) {
+              plantTonePixels++;
+              isPlantMask[idx] = 1;
+              if (isGreenLeaf) {
+                healthyGreenPixels++;
+              } else if (isYellowLeaf) {
+                yellowChlorosisPixels++;
+                anomalyType[idx] = 1;
+              } else if (isBrownLeaf) {
+                brownNecrosisPixels++;
+                anomalyType[idx] = 2;
+                if (x >= size * 0.35 && x <= size * 0.65) {
+                  stemAxisDarkPixels++;
                 }
               }
             }
@@ -889,7 +882,7 @@ html_content = """<!DOCTYPE html>
 
             if (x >= size * 0.28 && x <= size * 0.72 && y >= size * 0.28 && y <= size * 0.72) {
               centerCoreTotalPixels++;
-              if (isPlantMask[idx] || isRedFruit) centerCorePlantPixels++;
+              if (isPlantMask[idx]) centerCorePlantPixels++;
             }
           }
         }
@@ -902,13 +895,13 @@ html_content = """<!DOCTYPE html>
       for (let y = roiStart + 1; y < roiEnd - 1; y++) {
         for (let x = roiStart + 1; x < roiEnd - 1; x++) {
           const idx = y * size + x;
-          if (isPlantMask[idx] && isPlantMask[idx - 1] && isPlantMask[idx + 1] && isPlantMask[idx - size] && isPlantMask[idx + size]) {
+          if (isPlantMask[idx]) {
             const gx = Math.abs(lumMatrix[idx + 1] - lumMatrix[idx - 1]);
             const gy = Math.abs(lumMatrix[idx + size] - lumMatrix[idx - size]);
             const grad = gx + gy;
             edgeSum += grad;
             maskedCount++;
-            if (grad > 68) {
+            if (grad > 64) {
               highCurlPixels++;
               if (anomalyType[idx] === 0) anomalyType[idx] = 3;
             }
@@ -929,7 +922,7 @@ html_content = """<!DOCTYPE html>
       const metricsEl = document.getElementById('diagMetrics');
       const manualOverrideRow = document.getElementById('manualOverrideRow');
 
-      if (plantRatio < 14 || centerPlantRatio < 15 || avgEdgeGradient < 6.5) {
+      if (plantRatio < 14 || centerPlantRatio < 15 || avgEdgeGradient < 6.8) {
         warnCard.classList.remove('hidden');
         presCard.classList.add('hidden');
         bioCard.classList.add('hidden');
@@ -939,7 +932,7 @@ html_content = """<!DOCTYPE html>
         titleEl.textContent = '未偵測到有效作物葉片特徵';
         metricsEl.textContent = '請將作物葉片對準畫面中央重新拍攝，或直接點選左側體驗範本。';
         document.getElementById('diagWarningReason').textContent =
-          avgEdgeGradient < 6.5 && plantRatio >= 14
+          avgEdgeGradient < 6.8 && plantRatio >= 14
             ? '偵測為單一均勻色塊（疑似色紙或純色背景），缺乏自然葉脈紋理。'
             : '中央取景區主要為非植物物體、手部或背景雜物，系統已自動攔截避免誤判。';
         return;
@@ -956,70 +949,50 @@ html_content = """<!DOCTYPE html>
       const curlShare = (highCurlPixels / plantTonePixels) * 100;
       const stemDarkShare = (stemAxisDarkPixels / plantTonePixels) * 100;
       const mildewShare = (powderyMildewPixels / roiTotalPixels) * 100;
-      const hasRipeFruit = (redFruitPixels / roiTotalPixels) >= 0.025;
 
-      // 【關鍵雙重把關】
-      // 1. 健康的辣椒叢照片：冠層覆蓋率高 (plantRatio >= 62%) 且無強烈失水捲縮 (curlShare < 22%)
-      // 2. 手拿萎凋病株照片：葉片失水下垂縮成一團，露出一堆泥土/手部背景 (plantRatio < 62%)，且捲縮折痕高 (curlShare >= 14%)
-      const isSparseWiltedCanopy = (plantRatio < 62 && curlShare >= 14) || curlShare >= 22;
-
-      const isHealthyDenseCanopy =
-        !forceDiseaseOverride &&
-        !isSparseWiltedCanopy &&
-        symptomPos === 'none' &&
-        !notRecover &&
-        plantRatio >= 62 &&
-        greenShare >= 84 &&
-        brownShare < 10 &&
-        yellowShare < 14;
-
-      // 維管束青枯病（綠色萎凋型逆境）判別：
-      // - 稀疏下垂捲縮株 (isSparseWiltedCanopy)
-      // - 或勾選下垂／莖基褐變且傍晚無法恢復
-      // - 或明顯莖軸褐變壞死
-      const confirmedVascularWilt =
-        forceDiseaseOverride ||
-        (!isHealthyDenseCanopy && (
-          isSparseWiltedCanopy ||
-          (notRecover && (symptomPos === 'lower_wilting' || symptomPos === 'stem_base')) ||
-          brownShare >= 14 ||
-          ((symptomPos === 'lower_wilting' || symptomPos === 'stem_base') && (curlShare >= 11 || stemDarkShare >= 1.8))
-        ));
+      // 舊版高靈敏度形態判別核心
+      const severeMorphologicalWilting =
+        (avgEdgeGradient >= 50 && curlShare >= 22) ||
+        (stemDarkShare >= 2.2 && curlShare >= 16);
 
       const moderateCurlStress =
-        !isHealthyDenseCanopy && !confirmedVascularWilt && (symptomPos === 'top_curl' || (avgEdgeGradient >= 44 && curlShare >= 16));
+        (avgEdgeGradient >= 42 && curlShare >= 17);
 
-      // 繪製熱區框線（健康茂密冠層模式下不繪製假警報紅框）
-      if (!isHealthyDenseCanopy) {
-        const gridN = 6;
-        const cellW = (roiEnd - roiStart) / gridN;
-        for (let gy = 0; gy < gridN; gy++) {
-          for (let gx = 0; gx < gridN; gx++) {
-            let brownCnt = 0, yellowCnt = 0, curlCnt = 0, cellTotal = 0;
-            const x0 = Math.floor(roiStart + gx * cellW);
-            const y0 = Math.floor(roiStart + gy * cellW);
-            const x1 = Math.floor(roiStart + (gx + 1) * cellW);
-            const y1 = Math.floor(roiStart + (gy + 1) * cellW);
+      const confirmedVascularWilt =
+        forceDiseaseOverride ||
+        severeMorphologicalWilting ||
+        brownShare >= 16 ||
+        (notRecover && (symptomPos === 'lower_wilting' || symptomPos === 'stem_base') && curlShare >= 14) ||
+        ((symptomPos === 'lower_wilting' || symptomPos === 'stem_base') && stemDarkShare >= 1.8);
 
-            for (let py = y0; py < y1; py++) {
-              for (let px = x0; px < x1; px++) {
-                const t = anomalyType[py * size + px];
-                if (t === 1) yellowCnt++;
-                else if (t === 2) brownCnt++;
-                else if (t === 3) curlCnt++;
-                cellTotal++;
-              }
+      const gridN = 6;
+      const cellW = (roiEnd - roiStart) / gridN;
+      for (let gy = 0; gy < gridN; gy++) {
+        for (let gx = 0; gx < gridN; gx++) {
+          let brownCnt = 0, yellowCnt = 0, curlCnt = 0, cellTotal = 0;
+          const x0 = Math.floor(roiStart + gx * cellW);
+          const y0 = Math.floor(roiStart + gy * cellW);
+          const x1 = Math.floor(roiStart + (gx + 1) * cellW);
+          const y1 = Math.floor(roiStart + (gy + 1) * cellW);
+
+          for (let py = y0; py < y1; py++) {
+            for (let px = x0; px < x1; px++) {
+              const t = anomalyType[py * size + px];
+              if (t === 1) yellowCnt++;
+              else if (t === 2) brownCnt++;
+              else if (t === 3) curlCnt++;
+              cellTotal++;
             }
-            if (cellTotal > 0) {
-              if (brownCnt / cellTotal > 0.14 || (confirmedVascularWilt && curlCnt / cellTotal > 0.18)) {
-                oCtx.strokeStyle = 'rgba(239, 68, 68, 0.92)';
-                oCtx.lineWidth = 2;
-                oCtx.strokeRect(x0 * scaleF + 1.5, y0 * scaleF + 1.5, (x1 - x0) * scaleF - 3, (y1 - y0) * scaleF - 3);
-              } else if (yellowCnt / cellTotal > 0.24) {
-                oCtx.strokeStyle = 'rgba(245, 158, 11, 0.92)';
-                oCtx.lineWidth = 2;
-                oCtx.strokeRect(x0 * scaleF + 1.5, y0 * scaleF + 1.5, (x1 - x0) * scaleF - 3, (y1 - y0) * scaleF - 3);
-              }
+          }
+          if (cellTotal > 0) {
+            if (brownCnt / cellTotal > 0.16 || curlCnt / cellTotal > 0.28) {
+              oCtx.strokeStyle = 'rgba(239, 68, 68, 0.92)';
+              oCtx.lineWidth = 2;
+              oCtx.strokeRect(x0 * scaleF + 1.5, y0 * scaleF + 1.5, (x1 - x0) * scaleF - 3, (y1 - y0) * scaleF - 3);
+            } else if (yellowCnt / cellTotal > 0.24) {
+              oCtx.strokeStyle = 'rgba(245, 158, 11, 0.92)';
+              oCtx.lineWidth = 2;
+              oCtx.strokeRect(x0 * scaleF + 1.5, y0 * scaleF + 1.5, (x1 - x0) * scaleF - 3, (y1 - y0) * scaleF - 3);
             }
           }
         }
@@ -1029,27 +1002,25 @@ html_content = """<!DOCTYPE html>
       presCard.classList.remove('hidden');
 
       const chloroMetric = Math.min(99, Math.max(12, Math.round(greenShare)));
-      const rawCurlMetric = Math.min(96, Math.max(12, Math.round(curlShare * 2.6 + (plantRatio < 62 ? (62 - plantRatio) * 0.7 : 0))));
-      const curlMetric = isHealthyDenseCanopy ? Math.min(18, Math.max(9, Math.round(curlShare * 0.45))) : rawCurlMetric;
-      const necrosisMetric = Math.min(96, Math.max(4, Math.round(brownShare * 2.5 + stemDarkShare * 3)));
+      const curlMetric = Math.min(98, Math.max(8, Math.round(curlShare * 2.2)));
+      const necrosisMetric = Math.min(96, Math.max(4, Math.round(brownShare * 2.8 + stemDarkShare * 4)));
 
       if (confirmedVascularWilt) {
         manualOverrideRow.classList.add('hidden');
-        const conf = Math.min(95, Math.round(83 + (notRecover ? 6 : 0) + (hasWiltHistory ? 4 : 0)));
-        const displayCurl = Math.max(curlMetric, 72);
-        setBioIndicators(chloroMetric, displayCurl, Math.max(necrosisMetric, 18), conf);
+        const conf = Math.min(96, Math.round(82 + (notRecover ? 8 : 0) + (hasWiltHistory ? 4 : 0)));
+        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, conf);
 
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800';
-        statusBadge.textContent = '🚨 高度疑似維管束青枯病（綠色萎凋快篩）';
+        statusBadge.textContent = '🚨 高度疑似維管束青枯病（綠色萎凋型逆境）';
         titleEl.textContent = `${cropName}偵測到維管束阻塞與葉片失水萎凋徵兆`;
-        metricsEl.textContent = `雙層快篩：偵測到葉片失水下垂捲縮（皺縮指數 ${displayCurl}%）與冠層疏鬆訊號，紅框標註處為異常熱區。`;
+        metricsEl.textContent = `雙層快篩：影像形態偵測到強烈失水捲縮（皺縮指數 ${curlMetric}%）與莖軸褐變訊號，紅框標註處為異常熱區。`;
         document.getElementById('diagAdviceText').textContent =
-          `儘管葉片葉綠素仍維持 ${chloroMetric}%，但植株呈現典型失水捲縮下垂${notRecover ? '且傍晚降溫無法恢復' : ''}，高度符合茄科「青枯病（綠色萎凋）」維管束堵塞早期特徵${hasWiltHistory ? '（疊加本區青枯病史高風險）' : ''}。建議立即隔離重病株，並以 A25:B75 高濃度黑水虻幾丁寡糖配方進行全區根圈灌注，誘導防禦酵素活化並抑制病原菌擴散。`;
+          `儘管葉片葉綠素仍維持 ${chloroMetric}%，但葉片呈現典型失水縱向捲縮下垂${notRecover ? '且傍晚降溫無法恢復' : ''}，高度符合茄科「青枯病（綠色萎凋）」維管束堵塞特徵${hasWiltHistory ? '（疊加本區青枯病史高風險）' : ''}。建議立即隔離重病株，並以 A25:B75 高濃度黑水虻幾丁寡糖配方進行全區根圈灌注，誘導防禦酵素活化並抑制病原菌擴散。`;
         diagRecommendation = { ratio: '25:75', dilution: '300' };
         document.getElementById('diagFormulaText').textContent = 'A25 : B75（稀釋 300 倍根圈灌注＋葉噴）';
       } else if (mildewShare >= 18 && symptomPos === 'whole_leaf') {
         manualOverrideRow.classList.add('hidden');
-        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, 85);
+        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, 86);
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800';
         statusBadge.textContent = '🍄 疑似高濕真菌性病害（白粉／葉黴快篩）';
         titleEl.textContent = `${cropName}葉面偵測到灰白黴層與高濕逆境`;
@@ -1060,7 +1031,7 @@ html_content = """<!DOCTYPE html>
         document.getElementById('diagFormulaText').textContent = 'A25 : B75（稀釋 500 倍全株葉面噴施）';
       } else if (yellowShare >= 22) {
         manualOverrideRow.classList.add('hidden');
-        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, 88);
+        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, 89);
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
         statusBadge.textContent = '⚠️ 葉綠素流失／根系營養吸收受阻';
         titleEl.textContent = `${cropName}出現明顯黃化與光合效率衰退`;
@@ -1069,24 +1040,24 @@ html_content = """<!DOCTYPE html>
           `逆境下根系養分輸送受阻或葉綠素加速降解。建議提高 A 劑（農廢發酵游離胺基酸）比例至 75%，快速補充小分子胜肽與有機氮源，恢復葉片轉綠與光合產能。`;
         diagRecommendation = { ratio: '75:25', dilution: '500' };
         document.getElementById('diagFormulaText').textContent = 'A75 : B25（稀釋 500 倍葉面快速補給）';
-      } else if (moderateCurlStress) {
+      } else if (moderateCurlStress || symptomPos === 'top_curl') {
         manualOverrideRow.classList.add('hidden');
-        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, 83);
+        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, 84);
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-800';
         statusBadge.textContent = '🌀 生理性捲葉／高溫蒸散失水緊迫';
         titleEl.textContent = `${cropName}出現葉緣捲曲與熱緊迫蒸散失衡`;
         metricsEl.textContent = `形態分析：偵測到中度葉緣捲曲紋理（皺縮指數 ${curlMetric}%），尚無明顯維管束褐變壞死。`;
         document.getElementById('diagAdviceText').textContent =
-          `連日高溫強光導致蒸散速度大於根系吸水速度（或頂芽鈣離子移動受阻），引發葉片向內捲曲自我保護。建議採用 A75:B25 配方於傍晚涼爽時段葉面噴施，快速補充游離胺基酸緩解熱休克並恢復膨壓。`;
+          `連日高溫強光導致蒸散速度大於根系吸水速度（或頂芽鈣離子移動受阻），引發葉片向內捲曲自我保護。建議採用 A75:B25 或 A50:B50 配方於傍晚涼爽時段葉面噴施，快速補充游離胺基酸緩解熱休克並恢復膨壓。`;
         diagRecommendation = { ratio: '75:25', dilution: '500' };
         document.getElementById('diagFormulaText').textContent = 'A75 : B25（稀釋 500 倍傍晚葉面抗逆噴施）';
       } else {
         manualOverrideRow.classList.remove('hidden');
-        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, 92);
+        setBioIndicators(chloroMetric, curlMetric, necrosisMetric, 93);
         statusBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
         statusBadge.textContent = '✅ 葉片健康狀態良好・葉綠素充足';
         titleEl.textContent = `${cropName}目前生長勢正常，無明顯病害徵兆`;
-        metricsEl.textContent = `多維評估：葉綠素飽和度 ${chloroMetric}%・冠層飽滿舒展${hasRipeFruit ? '・偵測到健康轉色果實' : ''}・未見明顯病斑或褐變。`;
+        metricsEl.textContent = `多維評估：葉綠素飽和度 ${chloroMetric}%・葉片舒展度良好・未見明顯病斑或萎凋皺縮。`;
         document.getElementById('diagAdviceText').textContent =
           `目前葉片色澤飽滿、葉脈與膨壓狀態正常。若近期無極端氣象警報，維持常規田間水分管理即可；亦可每 10–14 天以 A50:B50 黃金平衡配方稀釋 800 倍進行日常基礎養護，提前儲備抗逆境免疫力。`;
         diagRecommendation = { ratio: '50:50', dilution: '800' };
@@ -1162,7 +1133,7 @@ html_content = """<!DOCTYPE html>
 </html>
 """
 
-with open("index_v7.html", "w", encoding="utf-8") as f:
+with open("index_v8.html", "w", encoding="utf-8") as f:
     f.write(html_content)
 
-print("Generated index_v7.html successfully.")
+print("Generated index_v8.html successfully.")
