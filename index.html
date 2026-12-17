@@ -1,20 +1,56 @@
-            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-medium">核心聚焦：辣椒評估（可擴充）</span>
-          </div>
+html_content = """<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蟲力蛹現｜AI 智慧農務決策與茄科逆境中控台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f3f6f4;
+      color: #1f2937;
+    }
+    .tab-active {
+      background-color: #f59e0b;
+      color: #111827;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .tab-inactive {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #e5e7eb;
+    }
+    .tab-inactive:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-          <!-- 作物選擇下拉清單（目前聚焦辣椒，保留未來擴充架構） -->
-          <div class="relative">
-            <label class="block text-sm font-bold text-gray-700 mb-1">1. 選擇栽種作物（目前聚焦辣椒）</label>
-            <button type="button" onclick="toggleCropDropdown()" class="w-full text-left bg-gray-50 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm flex items-center justify-between hover:border-emerald-500">
-              <span id="selectedCropsText" class="truncate font-medium text-gray-800">朝天椒/青辣椒</span>
-              <span class="text-gray-400 text-xs">▼ 點擊展開</span>
-            </button>
-            <div id="cropDropdown" class="hidden absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-xl p-3 space-y-2 text-sm">
-              <label class="flex items-center gap-2 p-1.5 bg-emerald-50/70 rounded cursor-pointer font-bold text-emerald-900">
-                <input type="checkbox" class="crop-cb accent-emerald-700" value="朝天椒/青辣椒" checked disabled>
-                朝天椒/青辣椒（目前核心驗證）
-              </label>
-              <div class="text-xs text-gray-500 px-1.5 pt-1 border-t border-gray-100">
-                ※ 未來實際應用將陸續擴充大果番茄、小果番茄、甜椒、馬鈴薯等其他茄科作物。
-              </div>
-            </div>
+  <!-- 頂部主視覺與導覽列 -->
+  <header class="bg-gradient-to-r from-[#0f3d2e] via-[#14533e] to-[#0d3326] text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="bg-amber-400 text-gray-900 text-xs font-bold px-2.5 py-0.5 rounded-full">
+              116年度氣候變遷創意實作競賽・智慧農業三段式 AI 系統
+            </span>
+            <span class="text-emerald-200 text-xs font-medium">
+              團隊：蛹續蟲生 (Sustainable Insect Resilience)
+            </span>
           </div>
+          <h1 class="text-2xl md:text-3xl font-black tracking-tight">
+            蟲力蛹現｜<span class="text-amber-300">AI 智慧農務決策與茄科逆境中控台</span>
+          </h1>
+        </div>
+        <div class="text-left md:text-right text-xs text-emerald-100 bg-white/10 px-3.5 py-2 rounded-xl border border-white/15">
+          <div class="font-bold text-amber-300">黑水虻蛹殼幾丁寡糖 (B劑) × 農廢胺基酸促生液 (A劑)</div>
+          <div>自然為本解決方案 (NbS) 精準調適平台</div>
+        </div>
+      </div>
+
+      <!-- 三大分頁切換按鈕 -->
+      <div class="grid grid-cols
