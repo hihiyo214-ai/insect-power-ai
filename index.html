@@ -1,8 +1,4 @@
-import re
-import subprocess
-from html.parser import HTMLParser
-
-html_code = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
@@ -1250,63 +1246,4 @@ html_code = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-filename = "index-v2.html"
-with open(filename, "w", encoding="utf-8") as f:
-    f.write(html_code)
-
-# 1. Verify IDs referenced in JS actually exist in HTML
-html_ids = set(re.findall(r'\bid="([^"]+)"', html_code))
-js_match = re.search(r"<script>([\s\S]*)</script>", html_code)
-assert js_match, "Missing inline <script> tag"
-js_code = js_match.group(1)
-
-js_ids = set(re.findall(r'getElementById\("([^"]+)"\)', js_code))
-missing_ids = js_ids - html_ids
-assert not missing_ids, f"Missing HTML IDs: {missing_ids}"
-
-# 2. Verify no python wrapper leaked and basic tag balance
-assert not html_code.lstrip().startswith("html_content"), "Python wrapper leaked!"
-assert html_code.strip().endswith("</html>"), "Missing closing </html>!"
-
-class TagChecker(HTMLParser):
-    void_tags = {"meta", "link", "input", "br", "hr", "img", "small"}
-    def __init__(self):
-        super().__init__()
-        self.stack = []
-    def handle_starttag(self, tag, attrs):
-        if tag not in {"meta", "link", "input", "br", "hr", "img"}:
-            self.stack.append(tag)
-    def handle_endtag(self, tag):
-        if tag in {"meta", "link", "input", "br", "hr", "img"}:
-            return
-        if self.stack and self.stack[-1] == tag:
-            self.stack.pop()
-        else:
-            raise AssertionError(f"Mismatched closing tag </{tag}>; stack={self.stack[-5:]}")
-
-# Remove script body so HTMLParser doesn't misread '<' inside JS
-html_no_js = re.sub(r"<script>[\s\S]*?</script>", "<script></script>", html_code)
-checker = TagChecker()
-checker.feed(html_no_js)
-assert not checker.stack, f"Unclosed tags: {checker.stack}"
-
-# 3. Check JS syntax with node if available
-try:
-    with open("_tmp_check.js", "w", encoding="utf-8") as jf:
-        jf.write(js_code)
-    res = subprocess.run(["node", "--check", "_tmp_check.js"], capture_output=True, text=True)
-    if res.returncode == 0:
-        print("JS syntax check (node --check): PASSED")
-    else:
-        raise AssertionError(f"JS syntax error: {res.stderr}")
-except FileNotFoundError:
-    print("node not available; skipping node --check")
-finally:
-    import os
-    if os.path.exists("_tmp_check.js"):
-        os.remove("_tmp_check.js")
-
-print(f"Saved {filename} ({len(html_code)} chars, {len(html_ids)} IDs checked, HTML tags balanced)")
 
